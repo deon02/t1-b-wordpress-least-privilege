@@ -1,6 +1,5 @@
 {
   ".gitignore": "53817f2895ef5ff1831a82731e856bc83eca3bf67e4c5dd573e75f2cf849cfe3",
-  "MANIFEST.sha256.json": "a3942a10cc2394cb1c78ffdd8c77b1c0148b586f0b02caa5500f2298c3e16a9d",
   "README.md": "e0728b9e1c5e09eb49c8612dca45f61c7ac4f7a4d35c0dc4c31f49ba4120cfac",
   "experiment/analyze.py": "5fedaf754ee784f417b06886a49ce6030f435e24aaea1402fbf814a4dbac56c2",
   "experiment/compose.yaml": "f3916e216eb33fd1211e108f7766884b516e4cf41f7d27e709be6fca01127a0b",
