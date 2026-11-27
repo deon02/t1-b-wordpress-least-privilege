@@ -12,13 +12,13 @@ PANEL=r'''(() => {
   let p=document.getElementById('t1b-playwright-panel');
   if(!p){p=document.createElement('aside');p.id='t1b-playwright-panel';p.setAttribute('aria-live','polite');document.body.appendChild(p);}
   const color=state.tone==='failure'?'#a32020':state.tone==='success'?'#176a3b':'#185f66';
-  p.style.cssText=`position:fixed;right:20px;bottom:20px;z-index:2147483647;width:600px;max-width:85vw;background:#fff;color:#17212b;border:4px solid ${color};padding:22px;font:18px/1.45 Arial,sans-serif;text-align:left;box-sizing:border-box`;
+  p.style.cssText=`position:fixed;right:16px;bottom:16px;z-index:2147483647;width:520px;max-width:calc(100vw - 32px);max-height:calc(100dvh - 32px);overflow-y:auto;background:#fff;color:#17212b;border:4px solid ${color};padding:18px;font:16px/1.4 Arial,sans-serif;text-align:left;box-sizing:border-box`;
   p.replaceChildren();
-  for(const [text,size,bold] of [['Playwright live demonstration',13,true],[state.title,27,true],[state.account,16,false],[state.detail,19,false]]){
+  for(const [text,size,bold] of [['Playwright live demonstration',12,true],[state.title,24,true],[state.account,14,false],[state.detail,16,false]]){
    const e=document.createElement('div');e.textContent=text;e.style.cssText=`font-size:${size}px;font-weight:${bold?'700':'400'};margin-bottom:9px;white-space:pre-wrap;overflow-wrap:anywhere`;p.appendChild(e);
   }
   if(state.error){const d=document.createElement('details'),label=document.createElement('summary'),e=document.createElement('pre');label.textContent='Database confirmation';e.textContent=state.error;e.style.cssText='font:13px/1.4 monospace;white-space:pre-wrap';d.append(label,e);p.appendChild(d);}
-  if(state.manual){const b=document.createElement('button');b.textContent=state.nextLabel||(state.final?'Finish demo':'Next step');b.style.cssText=`background:${color};color:white;border:0;padding:12px 22px;font:18px Arial;cursor:pointer;margin-top:14px`;b.onclick=()=>localStorage.setItem('t1b-demo-next',state.token);p.appendChild(b);}
+  if(state.manual){const b=document.createElement('button');b.textContent=state.nextLabel||(state.final?'Finish demo':'Next step');b.style.cssText=`background:${color};color:white;border:0;padding:12px 22px;font:18px Arial;cursor:pointer;margin:4px 0 14px`;b.onclick=()=>localStorage.setItem('t1b-demo-next',state.token);p.insertBefore(b,p.children[2]||null);}
  };
  document.addEventListener('DOMContentLoaded',()=>{try{const s=JSON.parse(localStorage.getItem('t1b-demo-state'));if(s)window.t1bRender(s);}catch(e){}});
 })();'''
@@ -38,8 +38,8 @@ def simple_demo(args):
     try:
         reset_category(term);switch('observed')
         with sync_playwright() as p:
-            browser=p.chromium.launch(headless=args.headless,slow_mo=0 if args.headless else 250)
-            context=browser.new_context(base_url='http://localhost:8081',viewport={'width':1440,'height':1000})
+            browser=p.chromium.launch(headless=args.headless,slow_mo=0 if args.headless else 250,args=['--window-size=1280,800'])
+            context=browser.new_context(base_url='http://localhost:8081',viewport={'width':1280,'height':720} if args.headless else None)
             context.add_init_script(PANEL);page=context.new_page();page.set_default_timeout(20000)
             page.goto('/wp-login.php');page.locator('#user_login').fill('researcher');page.locator('#user_pass').fill(envs['ADMIN_PASSWORD'])
             page.locator('#wp-submit').click();page.wait_for_url('**/wp-admin/**',wait_until='domcontentloaded',timeout=30000)
@@ -70,6 +70,10 @@ def simple_demo(args):
                     'tone':'success' if succeeded else 'failure','error':error,'manual':args.manual,'token':token,
                     'nextLabel':'Close demo' if succeeded else 'Try the repaired account','final':succeeded}
                 page.evaluate('(s)=>{localStorage.setItem("t1b-demo-state",JSON.stringify(s));window.t1bRender(s)}',state)
+                if args.manual:
+                    bounds=page.get_by_role('button',name=state['nextLabel'],exact=True).bounding_box()
+                    height=page.evaluate('window.innerHeight')
+                    assert bounds and bounds['y']>=0 and bounds['y']+bounds['height']<=height,'Demo button must fit inside the visible browser viewport'
                 item={'account':after['account'],'requested_name':'Renamed in the live demo','stored_name':after['category'],
                       'operation_succeeded':succeeded,'expected_outcome_verified':True,'db_error':error}
                 outcomes.append(item)
@@ -114,8 +118,8 @@ def main():
     try:
         reset_category(term);switch('observed')
         with sync_playwright() as p:
-            browser=p.chromium.launch(headless=args.headless,slow_mo=0 if args.headless else 180)
-            context=browser.new_context(base_url='http://localhost:8081',viewport={'width':1440,'height':1000})
+            browser=p.chromium.launch(headless=args.headless,slow_mo=0 if args.headless else 180,args=['--window-size=1280,800'])
+            context=browser.new_context(base_url='http://localhost:8081',viewport={'width':1280,'height':720} if args.headless else None)
             context.add_init_script(PANEL);page=context.new_page();page.set_default_timeout(15000)
             def show(title,detail,account,filename=None,final=False):
                 token=uuid.uuid4().hex
