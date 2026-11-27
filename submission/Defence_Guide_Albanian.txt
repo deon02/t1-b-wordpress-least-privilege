@@ -1,3 +1,25 @@
+REZULTATI I RI QË E BËN STUDIMIN MË INTERESANT
+
+Nuk po tregoj vetëm se WordPress hapet me katër leje. Po testoj nëse një politikë e nxjerrë nga një ngarkesë e vogël vazhdon të punojë kur shtohen veçori të tjera.
+
+Politika e parë kishte 37 çifte tabelë–leje, kaloi 23 kontrollet fillestare dhe kishte PGR zero në ato gjurmë. Megjithatë, kaloi vetëm 5 nga 13 kontrollet shtesë. Dështuan ndryshime të metadata-ve dhe riemërtimi i kategorisë. Pas rikthimit të tetë lejeve të identifikuara nga gabimet e databazës, politika kishte 45 çifte dhe kaloi 36 kontrolle në tri përsëritje: 108 nga 108.
+
+Përfundimi: PGR zero nuk do të thotë që politika mbulon funksionet e aplikacionit. Kur mbulimi u zgjerua, tetë nga njëmbëdhjetë lejet e hequra duhej të riktheheshin. Përfitimi shtesë krahasuar me katër lejet për gjithë skemën mbeti vetëm tre kombinime tabelë–veprim.
+
+Krahasimi i nëntë veprimeve sintetike tregoi gjithashtu se llogaritë e kufizuara bllokojnë ndryshime strukturore, por ende ndryshojnë përmbajtje dhe të dhëna përdoruesish. Kjo nuk është provë sulmi; është matje e autoritetit që mbetet.
+
+Sfida u hartua pasi u panë boshllëqet e testit të parë, nga i njëjti autor; nuk ishte test i verbër ose i rastësishëm. Kontrollet shtesë përdorin API-të PHP të WordPress dhe verifikojnë vlerat e ruajtura, jo vetëm një përgjigje suksesi. Pesë matjet e politikës së riparuar janë përshkruese dhe nuk çiftëzohen me matjet e vjetra.
+
+FJALIA QË DUHET TË KUPTOSH
+
+“Politika me PGR më të ulët në testin fillestar nuk ishte politika që mbulonte veçoritë shtesë; mbulimi i ngarkesës ndryshoi lejet që dukeshin të panevojshme.”
+
+DEMONSTRIMI MË INTERESANT
+
+Ekzekuto: .venv/bin/python experiment/demo_extension.py --live
+
+Do të shfaqen dështimet reale me wp_observed dhe më pas kalimi 13/13 me wp_refined, pa ndryshuar faqen origjinale në portën 8080.
+
 DEON HYSKOLLARI — UDHËZUES PËR MBROJTJEN T1-B
 
 ÇFARË THOTË PROJEKTI
@@ -25,10 +47,10 @@ Slajdi 1 — 40 sekonda: problemi dhe qëllimi.
 Slajdi 2 — 55 sekonda: llogaria e aplikacionit ndryshon nga përdoruesi i WordPress.
 Slajdi 3 — 50 sekonda: tri pyetjet kërkimore.
 Slajdi 4 — 70 sekonda: mjedisi i fiksuar, të dhënat sintetike dhe një pamje e laboratorit.
-Slajdi 5 — 55 sekonda: 23 kontrolle × 5 përsëritje për llogari.
-Slajdi 6 — 65 sekonda: shpjegimi i G, E dhe PGR.
+Slajdi 5 — 55 sekonda: politika me PGR zero kalon testin fillestar, por vetëm 5/13 të sfidës.
+Slajdi 6 — 65 sekonda: rikthehen tetë leje dhe kalojnë 108/108 kontrolle.
 Slajdi 7 — 95 sekonda: performanca, intervalet dhe pse p95 mbetet i pasigurt.
-Slajdi 8 — 65 sekonda: heqja dhe rikthimi i lejeve.
+Slajdi 8 — 65 sekonda: çfarë autoriteti mbetet mbi përmbajtjen dhe llogaritë.
 Slajdi 9 — 65 sekonda: përditësimi real dhe testi i veçantë i skemës.
 Slajdi 10 — 40 sekonda: përfundimi dhe kufizimet.
 

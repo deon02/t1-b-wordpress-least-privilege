@@ -1,4 +1,4 @@
-Closing the Database Privilege Gap in WordPress
+Testing the Limits of Least Privilege in WordPress
 
 Deon Hyskollari
 
@@ -8,7 +8,7 @@ Lecturer Ledia Bozo
 
 Abstract
 
-Database backed applications often reuse installation credentials during ordinary operation. I evaluate a two account model for WordPress 6.8.3 on MariaDB 11.4.13, separating schema maintenance from a runtime account with SELECT, INSERT, UPDATE and DELETE. An isolated Docker deployment uses a synthetic dataset, a 23 check Playwright workload, query traces and five paired k6 repetitions per account. Both configurations pass all 115 functional checks. In a declared finite object model, the granted set falls from 163 to 48 object privilege units, while the exercised set remains 37; the Privilege Gap Ratio falls from 77.3% to 22.9%. Run level latency and throughput estimates are reported with confidence intervals rather than inferred from functional success. Removing each DML privilege exposes a failure that is corrected by restoring that privilege. A real WordPress 6.9 upgrade is executed with the maintenance account and followed by the runtime workload. These results support a practical separation of everyday and maintenance authority for this installation, without establishing a globally minimal policy, universal plugin compatibility or production performance equivalence.
+A runtime account can appear minimal because its test workload is incomplete. I examine this risk in WordPress 6.8.3 on MariaDB 11.4.13 by comparing schema wide authority, a four privilege runtime account, a trace derived table policy and a repaired policy. The initial 23 check browser and REST workload passes under the broad runtime account and a 37 unit policy derived from its SQL traces. A separate 13 check challenge of metadata and taxonomy operations exposes eight missing table privileges: the trace derived policy passes only five checks despite a zero training privilege gap. Adding the eight permissions produces a 45 unit policy that passes all 36 checks in three repetitions. Nine benign capability probes show that structural restrictions still leave content and account data writable. Five paired baseline and broad runtime load tests show small point differences but unresolved tail latency equivalence; five later repaired policy runs are descriptive only. The repaired policy also passes 36 checks after a real WordPress 6.9 upgrade. These findings show why coverage and residual authority matter alongside the numerical privilege gap, without establishing a globally minimal or universally compatible policy.
 
 Index Terms — database security, least privilege, WordPress, MariaDB, reproducible measurement.
 
@@ -20,7 +20,7 @@ The practical setting is a WordPress laboratory originally configured with a sch
 
 RQ1 asks how far the runtime privilege gap can be reduced while all defined functional checks pass. RQ2 asks what change the account model produces in median latency, 95th percentile latency and throughput. RQ3 asks which privilege families cannot be removed from the tested runtime policy and when maintenance privileges are needed. These questions separate functionality, observed authority and timing; a passing application does not by itself demonstrate minimal privileges or negligible overhead.
 
-The contribution is a reproducible evaluation of an existing least privilege design in a pinned WordPress and MariaDB deployment. I provide versioned SQL, an automated feature workload, a catalogue of denial and recovery observations, structural query traces, paired timing data and an upgrade procedure. The contribution is empirical and specific to this environment; I do not claim a new access control mechanism or a policy suitable for every WordPress installation.
+The contribution is a bounded empirical test of how runtime policies generalise beyond the workload used to derive them. A table policy is frozen from the first traces, challenged with additional real WordPress operations, repaired from attributable denials and tested again. A separate capability matrix distinguishes structural restrictions from the substantial data authority that remains. The resulting negative and recovery observations are more informative than functional success under four broad privileges alone; no new access control mechanism is claimed.
 
 The study covers the base assignment with one application. It does not meet the two application scale required for the T1 B research bonus. No measurements from the T1 A or T1 C groups were available, so their findings are not attributed or invented; this package supplies an independent baseline that can later be compared with those groups.
 
@@ -51,6 +51,10 @@ The experiment was executed on 27 November 2026 in a separate Docker Compose pro
 A seed script installs WordPress with a synthetic administrator, invalid example email addresses and 30 published research posts, in addition to the installation defaults. No personal dataset or original WordPress database dump enters the research workload. A private snapshot is generated after seeding. Before each account and repetition, the database is restored from that same snapshot. The original database and WordPress volumes are not modified. Automatic updates and request triggered cron are disabled in the research configuration.
 
 H1 is that a runtime account with SELECT, INSERT, UPDATE and DELETE will pass all 23 declared checks while reducing PGR relative to schema wide authority. H2 uses the earlier provisional practical margin: the mean paired change should stay within plus or minus five percent for each latency metric and throughput. This is an operational margin chosen for this study, not an external standard. H3 is that each DML privilege is necessary for at least one tested path, and that maintenance authority can be used separately without leaving it in the runtime connection.
+
+An additional hypothesis, H4, is that a policy derived only from the original exercised set generalises to a separate feature challenge. The initial table policy is frozen at 37 object privilege units before challenge execution. The challenge checks create, read, update and delete operations for post, term and comment metadata, plus category renaming. Fixtures prepopulate existing values so a denied insert does not prevent an independent update or delete check. Each operation checks the persisted result after cache clearing, rather than trusting only a successful return or HTTP status [15], [16].
+
+The challenge is run three times for the owner, broad runtime, observed and repaired accounts from an identical extended snapshot. The original browser workload is also replayed under the observed account once and the repaired account three times. Denied SQL identifies the missing table and operation; only those units are added. Query logging is kept separate from timing and capability probes. Nine direct benign SQL probes use synthetic canary rows and a dedicated scratch table; every failed probe must be a permission denial rather than invalid SQL.
 
 Playwright performs browser login, checks the dashboard and publicly verifies post text before and after editing. The same browser context supplies authenticated cookies and a WordPress REST nonce for content and administration operations. REST mutations are checked for successful HTTP responses; the public post has additional rendered content assertions. This hybrid workload exercises the application through supported HTTP interfaces, but does not test every editor interaction or establish complete graphical user interface coverage.
 
@@ -112,17 +116,65 @@ Fig. 1. Granted and exercised units in the declared finite object model; union o
 
 The remaining runtime gap is substantive: granting four privileges on the whole schema also permits table and operation combinations that this workload does not use. WordPress includes legacy and feature dependent tables, and read, insert, update and delete activity is not distributed uniformly across all tables. Therefore, removing structural privileges closes much of the measured gap but does not produce a zero gap runtime policy.
 
-This answers RQ1 for the evaluated candidate: PGR can be reduced to the value in Table II without losing any defined functional check. It does not establish the lowest attainable PGR. A table specific policy derived from the observed E might reduce it further, but would require independent compatibility tests and a maintenance strategy for new tables. I do not present such a policy as measured or globally minimal.
+For the initial 23 check workload, the broad runtime policy reduces PGR to 22.9% without losing a check. The next section tests whether further table specific restriction generalises to additional operations. This distinguishes a useful reduction from the unsupported assumption that unobserved permissions are unnecessary. Neither the original success nor the later repaired success establishes a global minimum.
 
 Security improvement also cannot be reduced to the numerical gap. Removing CREATE, ALTER, DROP and INDEX prevents tested structural operations, but permitted DML still allows substantial content damage. A smaller PGR is an observation about granted versus exercised combinations, not an estimated percentage reduction in breach probability. The analysis therefore reports both the numerical sets and the denial boundary tested separately.
 
-V  Performance and Maintenance Results
+V  Policy Generalisation and Remaining Authority
+
+The observed only policy grants exactly the 37 object privilege units seen in the first workload. All 23 original checks pass, and its training PGR is zero. However, only five of the 13 additional checks pass in each of three challenge repetitions. This rejects H4 for the selected challenge. A perfect training gap therefore does not imply that a policy supports legitimate features beyond its derivation workload.
+
+Table III  Coverage changes the practical policy
+
+Policy | Units | Core gap | Extra pass
+
+Schema wide | 163 | 77.3% | 39/39
+
+Broad DML | 48 | 22.9% | 39/39
+
+Observed only | 37 | 0.0% | 15/39
+
+Repaired | 45 | 17.8% | 39/39
+
+The core gap column uses the same original 37 unit exercised set for every row; extra pass counts are 13 challenge checks repeated three times. The eight failed operations are post metadata update, term metadata create/update/delete, comment metadata create/update/delete, and category renaming. These correspond to UPDATE on wp_postmeta, INSERT/UPDATE/DELETE on wp_termmeta and wp_commentmeta, and UPDATE on wp_terms. Each is traced to a database permission denial. No structural privilege or global authority is added.
+
+After those eight additions, the repaired account has 45 table privilege units and passes 69/69 original checks and 39/39 challenge checks in three repetitions, or 108/108 together. Successful expanded traces exercise 45 units, giving zero expanded PGR in this finite model. That value is a description of covered operations, not proof of minimality. On the original workload alone its gap is 17.8%, higher than the failing observed policy; the increase buys demonstrated compatibility.
+
+Under the expanded successful workload, baseline PGR is 72.4% and broad DML PGR is 6.25%, because the exercised set grows from 37 to 45. This is why gaps from different coverage must not be compared without their feature lists. Repair restores eight of the eleven combinations initially removed from the broad DML policy, leaving a net reduction of only three, or 6.25%, relative to its 48 units. The additional restriction is modest once more features are included.
+
+Table IV  Benign operations on synthetic objects
+
+Operation | Owner | DML | Repaired
+
+Read post | Allowed | Allowed | Allowed
+
+Edit content | Allowed | Allowed | Allowed
+
+Delete comment | Allowed | Allowed | Allowed
+
+Edit user record | Allowed | Allowed | Allowed
+
+Edit user metadata | Allowed | Allowed | Allowed
+
+Insert legacy link | Allowed | Allowed | Denied
+
+Create table | Allowed | Denied | Denied
+
+Alter table | Allowed | Denied | Denied
+
+Drop table | Allowed | Denied | Denied
+
+The capability matrix gives a different view of security value. Structural CREATE, ALTER and DROP probes are allowed by the owner and denied by both restricted policies. Yet both can edit synthetic posts, delete a synthetic comment, change a synthetic user record and modify synthetic user metadata. The refined policy additionally denies an unused legacy link insertion allowed by broad DML. These are direct capability observations, not exploit attempts or a severity weighted damage score.
+
+Consequently, the main protection is the separation of schema maintenance from everyday access. Table scoping provides a small further reduction in this feature set, while retaining considerable content and account data authority. It cannot replace application user authorisation or guarantee resistance to compromise. The useful result is the observed compatibility trade off and its limits, rather than a claim that a smaller permission count automatically means a proportionate security gain.
+
+VI  Performance and Maintenance Results
 
 Each k6 repetition uses four constant virtual users for 30 seconds without think time. Requests rotate across the home page, a seeded public post, search and the public posts REST endpoint. These are read oriented paths; authenticated writes are exercised in the functional workload, not represented in the timed traffic mix. The Host header matches the configured site address while the connection uses the Docker service address, preventing canonical redirects from invalidating the benchmark. Both HTTP success and a nonempty response body are checked.
 
 Order alternates by pair: baseline then runtime in odd numbered repetitions, and runtime then baseline in even numbered repetitions. The database starts from the same snapshot and WordPress is recreated for the chosen identity. Eight identical PHP bootstrap fetches precede timing. Their canonical redirect follow up cannot resolve the host published port from inside the container; they initiate WordPress but do not prove a fully rendered warm cache. All 30 seconds are retained. This limitation applies to both accounts and prevents a strict steady state interpretation.
 
-Table III  Mean run metric and 95 percent confidence interval
+Table V  Mean run metric and 95 percent confidence interval
 
 Metric | Baseline | Runtime
 
@@ -140,9 +192,11 @@ Fig. 2. Run level median and 95th percentile HTTP latency by paired repetition; 
 
 RQ2 is answered by the estimates and intervals rather than by assuming that privilege checks must be cheap. Account permissions are the intended treatment, but Docker scheduling, host activity, connection startup and cache state also affect timing. The conclusions apply to this closed loop read workload. They do not establish equivalence for sustained production traffic or for concurrent authenticated editing.
 
+The repaired policy receives five additional k6 runs using the same traffic parameters, with mean run median 19.16 [19.08, 19.25] ms, mean run p95 21.65 [21.34, 21.95] ms and throughput 224.14 [222.30, 225.98] requests/s. Brackets are 95% t intervals. These runs are a later batch with the challenge fixtures present, so they are descriptive and are not paired with the earlier baseline or used to attribute a causal timing difference to table scoping. All request failure rates are zero.
+
 A  Privilege removal and recovery
 
-Table IV  Leave one privilege out
+Table VI  Leave one privilege out
 
 Removed | DBMS denial | After restoration
 
@@ -160,7 +214,9 @@ B  Upgrade and schema maintenance
 
 The maintenance account executed the actual WordPress core upgrade from 6.8.3 to 6.9. The resulting database version is 60717, compared with target 60717. Official core checksums verified 2913 copied files. After returning to wp_runtime, 23/23 checks passed. A separate synthetic migration tests CREATE, ALTER, INDEX and DROP: runtime probes are denied and the maintenance script succeeds. That controlled migration demonstrates the structural boundary; it is not represented as proof that this particular core upgrade required all four privileges [13].
 
-VI  Discussion and Threats to Validity
+The actual 6.8.3 to 6.9 maintenance transition is also repeated on the extended snapshot. After switching to wp_refined, 23/23 original checks and 13/13 challenge checks pass, with database version 60717. This extends the upgrade result to the repaired policy and covered metadata operations; untested plugin migrations remain outside the claim.
+
+VII  Discussion and Threats to Validity
 
 RQ3 has two answers at different scopes. SELECT, INSERT, UPDATE and DELETE remain necessary privilege families for the tested runtime workflow, as shown by removal, denial and successful restoration. Schema maintenance belongs to an explicit operational phase. The successful version transition shows that the account split can be used during a real upgrade, while the synthetic migration isolates structural privilege denial. It does not establish that every WordPress core update, plugin or theme update has identical requirements.
 
@@ -180,15 +236,15 @@ The feature coverage denominator is deliberately finite. All 23 checks passing i
 
 External validity is limited to one application version, one MariaDB version, one small synthetic dataset and a selected default installation. The core upgrade is one real transition, not an upgrade compatibility matrix. No claim is made about Moodle, Nextcloud, PostgreSQL or managed cloud databases. The experiment also does not demonstrate resistance to every consequence of a compromised WordPress runtime, because allowed reads and writes can still be abused.
 
-Finally, the exercise is not a full search for minimal privileges. A policy learned only from this E could overfit the workload. Independent holdout features, table scoped grants, longer mixed read and write tests and a second application would be suitable extensions. T1 A measurements could improve lifecycle coverage, while T1 C monitoring could detect later operations outside the observed profile; no results from those groups are assumed here.
+The challenge was designed by the same author after inspecting training gaps; it is a purposeful compatibility stress test, not a blind or randomly sampled holdout. It uses WordPress PHP APIs through CLI rather than a complete custom field editor or a third party plugin. The repaired policy is then validated on the same declared features, so its zero expanded gap is workload relative. Independent plugins, additional features and a second application remain necessary for broader generalisation. No results from T1 A or T1 C teammates are assumed.
 
-VII  Ethics and Conclusion
+VIII  Ethics and Conclusion
 
 All experiments run in local deployments owned by the student. Data is synthetic, example email addresses are invalid and no outside service is a test target. The denial probes perform benign operations against dedicated laboratory objects. No exploit payload, attack tooling or real user dataset is required. Generated credentials, SQL dumps and full authentication bearing traces stay in the private directory and are excluded from the replication archive.
 
-The two account model preserves all defined functional checks while reducing the granted set and measured privilege gap. Four DML privilege families remain necessary for the exercised workflow, and schema authority can be reserved for maintenance. The real core upgrade and the synthetic migration establish distinct pieces of evidence: operational upgrade compatibility and denial of structural commands at runtime. Neither should be mistaken for universal plugin compatibility or complete lifecycle coverage.
+The central finding is that a zero observed privilege gap can coexist with failed legitimate features. The 37 unit policy passes its original workflow but misses eight permissions required by additional metadata and taxonomy operations. Repairing those omissions yields 108/108 checks across three expanded repetitions, while still omitting three combinations allowed by the broad DML grant. Compatibility coverage therefore changes the practical policy more than a single low PGR value suggests.
 
-The performance evidence consists of five paired runs per account, with run level latency and throughput estimates and explicit uncertainty. These local results support assessing the account split through measurement rather than assuming either zero overhead or unacceptable cost. The remaining unexercised DML combinations show that the tested candidate is a useful reduction rather than a proven minimum. The replication package provides the configuration, workloads, traces and analysis needed to inspect that conclusion and extend the workload.
+The capability probes also establish a limit: the restricted accounts block structural operations but can still change synthetic content and account data. These are tested authority boundaries, not estimates of exploit success or damage frequency. Timing evidence remains local and uncertain at the tail. A maintenance upgrade followed by the expanded workload succeeds with the repaired account. The package releases the policies, failures, repairs, traces and observations supporting these bounded conclusions.
 
 Acknowledgements
 
@@ -196,7 +252,7 @@ ChatGPT assisted with code development, experiment automation, literature discov
 
 Appendix  Replication
 
-The README lists prerequisites and commands. Create the project local Python environment, install requirements, install the Playwright Chromium runtime and execute setup, run and ablations in that order. Fetch the official upgrade archive and checksums, then execute upgrade.py after the comparison runs. analyze.py regenerates statistics and privilege summaries; write_paper.py and build_documents.py regenerate the manuscript. Run from the package root and keep the private directory out of version control. Docker volumes remain available for demonstration.
+The README lists prerequisites and commands. Run the original setup, comparison and ablation phases first. extend.py study freezes the observed policy, runs the challenge, repairs attributable denials and records the capability matrix; extend.py timing collects five additional descriptive runs; extend.py upgrade verifies the repaired account after the real upgrade. analyze.py and analyze_extension.py regenerate results from released structural traces and recorded outcomes. write_paper.py and build_documents.py regenerate the manuscript; build_slides.js regenerates the editable defence deck. Keep private captures and credentials out of version control.
 
 The released per query structural traces reproduce the published G and E counts without distributing authentication hashes. Reexecuting the harness generates full private SQL captures and new structural traces. k6 summaries and request metric streams preserve the timing observations; the analysis uses the summaries and publishes the individual run table. The package manifest records checksums. Repeating a timing experiment is expected to produce different observations rather than identical performance numbers.
 
@@ -229,3 +285,7 @@ References
 [13] WordPress, Version 6.9, WordPress Documentation, Dec. 2025, accessed Nov. 27, 2026. https://wordpress.org/documentation/wordpress-version/version-6-9/
 
 [14] Grafana Labs, End of test, Grafana k6 Documentation, accessed Nov. 27, 2026. https://grafana.com/docs/k6/latest/results-output/end-of-test/
+
+[15] WordPress, Metadata API, Common APIs Handbook, accessed Nov. 27, 2026. https://developer.wordpress.org/apis/metadata/
+
+[16] WordPress, wp_update_term, Code Reference, accessed Nov. 27, 2026. https://developer.wordpress.org/reference/functions/wp_update_term/

@@ -1,0 +1,69 @@
+{
+  "rows": [
+    {
+      "repetition": 1,
+      "median_ms": 19.242874999999998,
+      "p95_ms": 21.6184103,
+      "requests_per_second": 223.55310849104836,
+      "requests": 6708,
+      "failure_rate": 0
+    },
+    {
+      "repetition": 2,
+      "median_ms": 19.2035415,
+      "p95_ms": 21.55874375,
+      "requests_per_second": 224.34186803412484,
+      "requests": 6732,
+      "failure_rate": 0
+    },
+    {
+      "repetition": 3,
+      "median_ms": 19.1789165,
+      "p95_ms": 22.070918699999996,
+      "requests_per_second": 221.9222461570946,
+      "requests": 6658,
+      "failure_rate": 0
+    },
+    {
+      "repetition": 4,
+      "median_ms": 19.109229499999998,
+      "p95_ms": 21.4365923,
+      "requests_per_second": 225.21544649245666,
+      "requests": 6760,
+      "failure_rate": 0
+    },
+    {
+      "repetition": 5,
+      "median_ms": 19.082541,
+      "p95_ms": 21.545341399999998,
+      "requests_per_second": 225.65671073318046,
+      "requests": 6773,
+      "failure_rate": 0
+    }
+  ],
+  "median_ms": {
+    "mean": 19.1634207,
+    "sd": 0.06640970604569044,
+    "ci95": [
+      19.080962158877647,
+      19.245879241122353
+    ]
+  },
+  "p95_ms": {
+    "mean": 21.64600129,
+    "sd": 0.2464317780262768,
+    "ci95": [
+      21.34001582323323,
+      21.95198675676677
+    ]
+  },
+  "requests_per_second": {
+    "mean": 224.13787598158098,
+    "sd": 1.4799154117054745,
+    "ci95": [
+      222.3003182946103,
+      225.97543366855166
+    ]
+  },
+  "method": "Five later runs, descriptive only; a larger fixture dataset and separate batch prevent a causal comparison with earlier baseline timings."
+}

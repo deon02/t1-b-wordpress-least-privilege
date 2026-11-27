@@ -100,8 +100,9 @@ def build_pdf(data):
         while todo:
             number+=1;top=H-47
             if number==1:
-                c.setFont('Times-Roman',22);c.drawCentredString(W/2,H-62,'Closing the Database Privilege Gap')
-                c.drawCentredString(W/2,H-88,'in WordPress')
+                title=textwrap.wrap(data['title'],width=42)
+                c.setFont('Times-Roman',22)
+                for j,line in enumerate(title):c.drawCentredString(W/2,H-62-j*26,line)
                 c.setFont('Times-Roman',11);c.drawCentredString(W/2,H-112,data['author'])
                 c.setFont('Times-Roman',10);c.drawCentredString(W/2,H-128,'Software and Database Security   Lecturer '+data['lecturer'])
                 c.drawCentredString(W/2,H-142,data['date']);top=H-161
@@ -162,6 +163,7 @@ def build_docx(data):
                             p.paragraph_format.alignment=WD_ALIGN_PARAGRAPH.LEFT;p.paragraph_format.space_after=Pt(2)
                             for r in p.runs:r.font.size=Pt(8)
                 widths=[1.45]+[1.9/(len(b['headers'])-1)]*(len(b['headers'])-1)
+                for col,w in zip(t.columns,widths):col.width=Inches(w)
                 for row in t.rows:
                     for cell,w in zip(row.cells,widths):cell.width=Inches(w)
                 for i,row in enumerate(t.rows):

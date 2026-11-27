@@ -4,13 +4,19 @@ Deon Hyskollari · Software and Database Security · Lecturer Ledia Bozo · 27 N
 
 ## Deliverables
 
-- `submission/T1-B_Final_Paper_Deon_Hyskollari.docx` and `.pdf`: six-page research paper.
+- `submission/T1-B_Final_Paper_Deon_Hyskollari.docx` and `.pdf`: research paper in IEEE style.
 - `submission/T1-B_Defence_Deon_Hyskollari.pptx` and `.pdf`: ten-slide defence, with timed English speaker notes in the editable deck.
 - `submission/Defence_Guide_Albanian.txt`: explanation, rehearsal plan and questions.
 - `submission/T1-B_Progress_Report_14_November_2026.docx` and `.pdf`: original two-page milestone report, retained as historical progress.
 - `experiment/`: pinned environment, versioned SQL, workloads, raw k6 metric streams, structural SQL traces and analysis.
 
-## Recorded results
+## Extended research result
+
+The original traces produced a 37-unit table policy with zero training PGR and 23/23 original checks passing. A separately executed 13-check metadata/taxonomy challenge passed only 5/13 per run. Eight missing table privileges were identified from database denials and restored. The repaired 45-unit policy passed all 36 checks in three repetitions, or 108/108, and passed 36/36 after the actual 6.9 upgrade.
+
+This demonstrates that a zero observed gap can coexist with broken ordinary features. The challenge was designed by the same author after inspecting gaps, so it is a purposeful compatibility stress test, not blind or random validation. The repaired policy still permits synthetic content and account data changes. Nine benign SQL probes distinguish these remaining capabilities from denied schema operations. Five later timing runs for the repaired policy are descriptive only; their batch and fixture dataset differ from the original comparison.
+
+## Original comparison results
 
 Both accounts passed 115/115 defined functional checks. The finite object model has 163 granted and 37 exercised units for the baseline, versus 48 granted and 37 exercised units for runtime. PGR is 77.3% versus 22.9%. Ten k6 runs recorded 67,455 requests and zero failed checks. Mean paired p95 change is +0.23%, with a 95% interval of −6.18% to +6.64%; the joint provisional ±5% margin is not established. Each removed DML privilege causes a failure, and every restoration returns 23/23 checks. The real 6.8.3 to 6.9 upgrade passes, followed by 23/23 runtime checks.
 
@@ -24,6 +30,7 @@ Use Python 3.9 or a compatible newer interpreter. The recorded machine used Pyth
 python3 -m venv .venv
 .venv/bin/pip install -r experiment/requirements.txt
 .venv/bin/python experiment/analyze.py
+.venv/bin/python experiment/analyze_extension.py
 .venv/bin/python submission/write_paper.py
 .venv/bin/python submission/build_documents.py
 ```
@@ -50,12 +57,16 @@ Prerequisites: Docker Desktop or Docker Engine with Compose v2, a supported Pyth
 .venv/bin/python experiment/run.py ablations
 .venv/bin/python experiment/fetch_assets.py
 .venv/bin/python experiment/upgrade.py
+.venv/bin/python experiment/extend.py study
+.venv/bin/python experiment/extend.py timing
+.venv/bin/python experiment/extend.py upgrade
 .venv/bin/python experiment/analyze.py
+.venv/bin/python experiment/analyze_extension.py
 ```
 
 Setup generates new local-only credentials and a private seed snapshot. It refuses to overwrite an existing snapshot. Five baseline/runtime pairs alternate order; each restores the same dataset, runs the 23-check workload with query logging, restores the dataset again and runs k6 with logging disabled. Each load run has four virtual users and a 30-second closed-loop read workload. The four URLs and success assertions are in `workload/load.js`. The main paper explains the bootstrap redirect limitation and the finite privilege model.
 
-After the upgrade, the research site stays on WordPress 6.9 with the runtime account. To reset its core and database to the saved 6.8.3 baseline before a new comparison:
+After the extended upgrade, the research site stays on WordPress 6.9 with the repaired `wp_refined` runtime account. To reset its core and database to the saved 6.8.3 baseline before a new comparison:
 
 ```sh
 .venv/bin/python experiment/run.py restore
@@ -69,9 +80,10 @@ The original user's lab at port 8080 is outside these scripts and is not changed
 ```sh
 .venv/bin/python experiment/demo.py
 .venv/bin/python experiment/demo.py --live
+.venv/bin/python experiment/demo_extension.py --live
 ```
 
-The first command reports the current WordPress version and DB identity, recorded pass counts and a benign runtime CREATE denial. The second also repeats the browser/REST workflow against the current research site. A fresh reviewer must run setup before the live demo; the archive intentionally contains no usable credentials.
+The extension demo resets only its synthetic metadata fixtures, repeats the observed-policy failure and repaired-policy success, and leaves WordPress using the repaired account. The first command reports the current WordPress version and DB identity, recorded pass counts and a benign runtime CREATE denial. The second also repeats the browser/REST workflow against the current research site. A fresh reviewer must run setup before the live demo; the archive intentionally contains no usable credentials.
 
 ## Evidence and privacy
 
@@ -84,3 +96,7 @@ Do not share `experiment/private/`, the original `.t1b-private/`, `.env` files o
 The repository and archive provide the base assignment materials. The local Git repository has no remote and has not been shared with the lecturer. A hosting destination and lecturer account are needed for that final access step. Submission, a similarity check with the school's system and the live oral defence have not been performed. Do not present a similarity percentage without actually running the approved checker. No results from T1 A or T1 C teammates were available.
 
 The paper contains the brief AI acknowledgement required by assignment page 18. It should remain when submitting under those rules.
+
+## Extension evidence
+
+`observed-policy.json` freezes the original trace-derived grant. `refined-policy.json` records the eight added units. `challenge-*.json` records stored-value assertions and retained database errors. `extension-trace-*.jsonl` contains released query structures, with full SQL kept private. `extension-analysis.json` is regenerated by `analyze_extension.py`. `capability-matrix.json` includes benign statements and exact permission-denial evidence. `refined-performance.json` and `extension-load-refined-*` contain the separate five-run timing batch. `refined-upgrade.json` records 36/36 checks after the actual upgrade. The policies are versioned as SQL 003 and 004.

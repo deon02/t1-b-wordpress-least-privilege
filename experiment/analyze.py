@@ -14,6 +14,30 @@ def decode(line):
         line=re.sub(r'\\([\\tnr0bZ])',lambda m:{'\\':'\\','t':'\t','n':'\n','r':'\r','0':'\0','b':'\b','Z':'\x1a'}[m[1]],line)
         return json.loads(line)
 
+def infer_query(q,tables):
+    units=set();unmapped=False
+    ast=sqlglot.parse_one(q,read='mysql')
+    if ast is None:return None,set(),[],False
+    nodes=[n for n in ast.find_all(exp.Table) if n.name in tables]
+    if isinstance(ast,exp.Select):units|={(n.name,'SELECT') for n in nodes}
+    elif isinstance(ast,exp.Insert):
+        target=ast.this.this if isinstance(ast.this,exp.Schema) else ast.this
+        if isinstance(target,exp.Table) and target.name in tables:
+            units.add((target.name,'INSERT'))
+            if ast.args.get('conflict'):units.add((target.name,'UPDATE'))
+        for sel in ast.find_all(exp.Select):units|={(n.name,'SELECT') for n in sel.find_all(exp.Table) if n.name in tables}
+    elif isinstance(ast,exp.Update):
+        units|={(n.name,'UPDATE') for n in [ast.this] if isinstance(n,exp.Table) and n.name in tables}
+        units|={(n.name,'SELECT') for n in nodes}
+    elif isinstance(ast,exp.Delete):
+        units|={(n.name,'DELETE') for n in [ast.this] if isinstance(n,exp.Table) and n.name in tables}
+        units|={(n.name,'SELECT') for n in nodes}
+    elif q.lstrip().upper().startswith('REPLACE '):
+        units|={(n.name,p) for n in nodes for p in ['INSERT','DELETE']}
+    elif isinstance(ast,exp.Command) and re.match(r'^\s*(SELECT|INSERT|UPDATE|DELETE|REPLACE)\b',q,re.I):
+        unmapped=True
+    return type(ast).__name__,units,sorted({n.name for n in nodes}),unmapped
+
 def privilege_trace():
     tables=set(read(R/'dataset.json')['tables'])
     grants=read(R/'grants.json');scoped=set(grants['table_scoped_privileges'])
@@ -28,29 +52,12 @@ def privilege_trace():
                 if row['command']!='Query':continue
                 q=row['query'];units=set()
                 try:
-                    ast=sqlglot.parse_one(q,read='mysql')
-                    if ast is None:continue
-                    nodes=[n for n in ast.find_all(exp.Table) if n.name in tables]
-                    if isinstance(ast,exp.Select):units|={(n.name,'SELECT') for n in nodes}
-                    elif isinstance(ast,exp.Insert):
-                        target=ast.this.this if isinstance(ast.this,exp.Schema) else ast.this
-                        if isinstance(target,exp.Table) and target.name in tables:
-                            units.add((target.name,'INSERT'))
-                            if ast.args.get('conflict'):units.add((target.name,'UPDATE'))
-                        for sel in ast.find_all(exp.Select):units|={(n.name,'SELECT') for n in sel.find_all(exp.Table) if n.name in tables}
-                    elif isinstance(ast,exp.Update):
-                        units|={(n.name,'UPDATE') for n in [ast.this] if isinstance(n,exp.Table) and n.name in tables}
-                        units|={(n.name,'SELECT') for n in nodes}
-                    elif isinstance(ast,exp.Delete):
-                        units|={(n.name,'DELETE') for n in [ast.this] if isinstance(n,exp.Table) and n.name in tables}
-                        units|={(n.name,'SELECT') for n in nodes}
-                    elif q.lstrip().upper().startswith('REPLACE '):
-                        units|={(n.name,p) for n in nodes for p in ['INSERT','DELETE']}
-                    elif isinstance(ast,exp.Command) and re.match(r'^\s*(SELECT|INSERT|UPDATE|DELETE|REPLACE)\b',q,re.I):
-                        unparsed.append({'source':file.name,'index':i,'sha256':hashlib.sha256(q.encode()).hexdigest()})
-                    kind=type(ast).__name__;counts[kind]=counts.get(kind,0)+1
+                    kind,units,objects,unmapped=infer_query(q,tables)
+                    if kind is None:continue
+                    if unmapped:unparsed.append({'source':file.name,'index':i,'sha256':hashlib.sha256(q.encode()).hexdigest()})
+                    counts[kind]=counts.get(kind,0)+1
                     # Release structure and hash; literals and account hashes stay private.
-                    trace.append({'source':file.name,'index':i,'kind':kind,'objects':sorted({n.name for n in nodes}),
+                    trace.append({'source':file.name,'index':i,'kind':kind,'objects':objects,
                                   'privilege_units':sorted(units),'query_sha256':hashlib.sha256(q.encode()).hexdigest()})
                     e|=units
                 except Exception as error:

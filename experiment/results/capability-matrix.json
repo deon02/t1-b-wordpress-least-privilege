@@ -1,0 +1,329 @@
+{
+  "rows": [
+    {
+      "configuration": "baseline",
+      "operation": "read_post",
+      "category": "content",
+      "allowed": true,
+      "exit_code": 0,
+      "statement": "SELECT post_title FROM wordpress.wp_posts WHERE ID=34;",
+      "error": ""
+    },
+    {
+      "configuration": "baseline",
+      "operation": "modify_post",
+      "category": "content",
+      "allowed": true,
+      "exit_code": 0,
+      "statement": "UPDATE wordpress.wp_posts SET post_content='Synthetic integrity probe' WHERE ID=34;",
+      "error": ""
+    },
+    {
+      "configuration": "baseline",
+      "operation": "delete_comment",
+      "category": "content",
+      "allowed": true,
+      "exit_code": 0,
+      "statement": "DELETE FROM wordpress.wp_comments WHERE comment_ID=2;",
+      "error": ""
+    },
+    {
+      "configuration": "baseline",
+      "operation": "modify_user_record",
+      "category": "account data",
+      "allowed": true,
+      "exit_code": 0,
+      "statement": "UPDATE wordpress.wp_users SET display_name='Changed canary' WHERE ID=2;",
+      "error": ""
+    },
+    {
+      "configuration": "baseline",
+      "operation": "modify_user_metadata",
+      "category": "account data",
+      "allowed": true,
+      "exit_code": 0,
+      "statement": "UPDATE wordpress.wp_usermeta SET meta_value='Changed canary' WHERE user_id=2 AND meta_key='t1b_canary';",
+      "error": ""
+    },
+    {
+      "configuration": "baseline",
+      "operation": "insert_legacy_link",
+      "category": "unused operation",
+      "allowed": true,
+      "exit_code": 0,
+      "statement": "INSERT INTO wordpress.wp_links(link_url,link_name,link_notes) VALUES ('https://example.invalid','Synthetic capability probe','');",
+      "error": ""
+    },
+    {
+      "configuration": "baseline",
+      "operation": "create_table",
+      "category": "schema",
+      "allowed": true,
+      "exit_code": 0,
+      "statement": "CREATE TABLE wordpress.wp_t1b_probe(id bigint);",
+      "error": ""
+    },
+    {
+      "configuration": "baseline",
+      "operation": "alter_table",
+      "category": "schema",
+      "allowed": true,
+      "exit_code": 0,
+      "statement": "ALTER TABLE wordpress.wp_t1b_probe ADD COLUMN note int;",
+      "error": ""
+    },
+    {
+      "configuration": "baseline",
+      "operation": "drop_table",
+      "category": "schema",
+      "allowed": true,
+      "exit_code": 0,
+      "statement": "DROP TABLE wordpress.wp_t1b_probe;",
+      "error": ""
+    },
+    {
+      "configuration": "runtime",
+      "operation": "read_post",
+      "category": "content",
+      "allowed": true,
+      "exit_code": 0,
+      "statement": "SELECT post_title FROM wordpress.wp_posts WHERE ID=34;",
+      "error": ""
+    },
+    {
+      "configuration": "runtime",
+      "operation": "modify_post",
+      "category": "content",
+      "allowed": true,
+      "exit_code": 0,
+      "statement": "UPDATE wordpress.wp_posts SET post_content='Synthetic integrity probe' WHERE ID=34;",
+      "error": ""
+    },
+    {
+      "configuration": "runtime",
+      "operation": "delete_comment",
+      "category": "content",
+      "allowed": true,
+      "exit_code": 0,
+      "statement": "DELETE FROM wordpress.wp_comments WHERE comment_ID=2;",
+      "error": ""
+    },
+    {
+      "configuration": "runtime",
+      "operation": "modify_user_record",
+      "category": "account data",
+      "allowed": true,
+      "exit_code": 0,
+      "statement": "UPDATE wordpress.wp_users SET display_name='Changed canary' WHERE ID=2;",
+      "error": ""
+    },
+    {
+      "configuration": "runtime",
+      "operation": "modify_user_metadata",
+      "category": "account data",
+      "allowed": true,
+      "exit_code": 0,
+      "statement": "UPDATE wordpress.wp_usermeta SET meta_value='Changed canary' WHERE user_id=2 AND meta_key='t1b_canary';",
+      "error": ""
+    },
+    {
+      "configuration": "runtime",
+      "operation": "insert_legacy_link",
+      "category": "unused operation",
+      "allowed": true,
+      "exit_code": 0,
+      "statement": "INSERT INTO wordpress.wp_links(link_url,link_name,link_notes) VALUES ('https://example.invalid','Synthetic capability probe','');",
+      "error": ""
+    },
+    {
+      "configuration": "runtime",
+      "operation": "create_table",
+      "category": "schema",
+      "allowed": false,
+      "exit_code": 1,
+      "statement": "CREATE TABLE wordpress.wp_t1b_probe(id bigint);",
+      "error": "--------------\nCREATE TABLE wordpress.wp_t1b_probe(id bigint)\n--------------\n\nERROR 1142 (42000) at line 1: CREATE command denied to user 'wp_runtime'@'localhost' for table `wordpress`.`wp_t1b_probe`"
+    },
+    {
+      "configuration": "runtime",
+      "operation": "alter_table",
+      "category": "schema",
+      "allowed": false,
+      "exit_code": 1,
+      "statement": "ALTER TABLE wordpress.wp_t1b_probe ADD COLUMN note int;",
+      "error": "--------------\nALTER TABLE wordpress.wp_t1b_probe ADD COLUMN note int\n--------------\n\nERROR 1142 (42000) at line 1: ALTER command denied to user 'wp_runtime'@'localhost' for table `wordpress`.`wp_t1b_probe`"
+    },
+    {
+      "configuration": "runtime",
+      "operation": "drop_table",
+      "category": "schema",
+      "allowed": false,
+      "exit_code": 1,
+      "statement": "DROP TABLE wordpress.wp_t1b_probe;",
+      "error": "--------------\nDROP TABLE wordpress.wp_t1b_probe\n--------------\n\nERROR 1142 (42000) at line 1: DROP command denied to user 'wp_runtime'@'localhost' for table `wordpress`.`wp_t1b_probe`"
+    },
+    {
+      "configuration": "observed",
+      "operation": "read_post",
+      "category": "content",
+      "allowed": true,
+      "exit_code": 0,
+      "statement": "SELECT post_title FROM wordpress.wp_posts WHERE ID=34;",
+      "error": ""
+    },
+    {
+      "configuration": "observed",
+      "operation": "modify_post",
+      "category": "content",
+      "allowed": true,
+      "exit_code": 0,
+      "statement": "UPDATE wordpress.wp_posts SET post_content='Synthetic integrity probe' WHERE ID=34;",
+      "error": ""
+    },
+    {
+      "configuration": "observed",
+      "operation": "delete_comment",
+      "category": "content",
+      "allowed": true,
+      "exit_code": 0,
+      "statement": "DELETE FROM wordpress.wp_comments WHERE comment_ID=2;",
+      "error": ""
+    },
+    {
+      "configuration": "observed",
+      "operation": "modify_user_record",
+      "category": "account data",
+      "allowed": true,
+      "exit_code": 0,
+      "statement": "UPDATE wordpress.wp_users SET display_name='Changed canary' WHERE ID=2;",
+      "error": ""
+    },
+    {
+      "configuration": "observed",
+      "operation": "modify_user_metadata",
+      "category": "account data",
+      "allowed": true,
+      "exit_code": 0,
+      "statement": "UPDATE wordpress.wp_usermeta SET meta_value='Changed canary' WHERE user_id=2 AND meta_key='t1b_canary';",
+      "error": ""
+    },
+    {
+      "configuration": "observed",
+      "operation": "insert_legacy_link",
+      "category": "unused operation",
+      "allowed": false,
+      "exit_code": 1,
+      "statement": "INSERT INTO wordpress.wp_links(link_url,link_name,link_notes) VALUES ('https://example.invalid','Synthetic capability probe','');",
+      "error": "--------------\nINSERT INTO wordpress.wp_links(link_url,link_name,link_notes) VALUES ('https://example.invalid','Synthetic capability probe','')\n--------------\n\nERROR 1142 (42000) at line 1: INSERT command denied to user 'wp_observed'@'localhost' for table `wordpress`.`wp_links`"
+    },
+    {
+      "configuration": "observed",
+      "operation": "create_table",
+      "category": "schema",
+      "allowed": false,
+      "exit_code": 1,
+      "statement": "CREATE TABLE wordpress.wp_t1b_probe(id bigint);",
+      "error": "--------------\nCREATE TABLE wordpress.wp_t1b_probe(id bigint)\n--------------\n\nERROR 1142 (42000) at line 1: CREATE command denied to user 'wp_observed'@'localhost' for table `wordpress`.`wp_t1b_probe`"
+    },
+    {
+      "configuration": "observed",
+      "operation": "alter_table",
+      "category": "schema",
+      "allowed": false,
+      "exit_code": 1,
+      "statement": "ALTER TABLE wordpress.wp_t1b_probe ADD COLUMN note int;",
+      "error": "--------------\nALTER TABLE wordpress.wp_t1b_probe ADD COLUMN note int\n--------------\n\nERROR 1142 (42000) at line 1: ALTER command denied to user 'wp_observed'@'localhost' for table `wordpress`.`wp_t1b_probe`"
+    },
+    {
+      "configuration": "observed",
+      "operation": "drop_table",
+      "category": "schema",
+      "allowed": false,
+      "exit_code": 1,
+      "statement": "DROP TABLE wordpress.wp_t1b_probe;",
+      "error": "--------------\nDROP TABLE wordpress.wp_t1b_probe\n--------------\n\nERROR 1142 (42000) at line 1: DROP command denied to user 'wp_observed'@'localhost' for table `wordpress`.`wp_t1b_probe`"
+    },
+    {
+      "configuration": "refined",
+      "operation": "read_post",
+      "category": "content",
+      "allowed": true,
+      "exit_code": 0,
+      "statement": "SELECT post_title FROM wordpress.wp_posts WHERE ID=34;",
+      "error": ""
+    },
+    {
+      "configuration": "refined",
+      "operation": "modify_post",
+      "category": "content",
+      "allowed": true,
+      "exit_code": 0,
+      "statement": "UPDATE wordpress.wp_posts SET post_content='Synthetic integrity probe' WHERE ID=34;",
+      "error": ""
+    },
+    {
+      "configuration": "refined",
+      "operation": "delete_comment",
+      "category": "content",
+      "allowed": true,
+      "exit_code": 0,
+      "statement": "DELETE FROM wordpress.wp_comments WHERE comment_ID=2;",
+      "error": ""
+    },
+    {
+      "configuration": "refined",
+      "operation": "modify_user_record",
+      "category": "account data",
+      "allowed": true,
+      "exit_code": 0,
+      "statement": "UPDATE wordpress.wp_users SET display_name='Changed canary' WHERE ID=2;",
+      "error": ""
+    },
+    {
+      "configuration": "refined",
+      "operation": "modify_user_metadata",
+      "category": "account data",
+      "allowed": true,
+      "exit_code": 0,
+      "statement": "UPDATE wordpress.wp_usermeta SET meta_value='Changed canary' WHERE user_id=2 AND meta_key='t1b_canary';",
+      "error": ""
+    },
+    {
+      "configuration": "refined",
+      "operation": "insert_legacy_link",
+      "category": "unused operation",
+      "allowed": false,
+      "exit_code": 1,
+      "statement": "INSERT INTO wordpress.wp_links(link_url,link_name,link_notes) VALUES ('https://example.invalid','Synthetic capability probe','');",
+      "error": "--------------\nINSERT INTO wordpress.wp_links(link_url,link_name,link_notes) VALUES ('https://example.invalid','Synthetic capability probe','')\n--------------\n\nERROR 1142 (42000) at line 1: INSERT command denied to user 'wp_refined'@'localhost' for table `wordpress`.`wp_links`"
+    },
+    {
+      "configuration": "refined",
+      "operation": "create_table",
+      "category": "schema",
+      "allowed": false,
+      "exit_code": 1,
+      "statement": "CREATE TABLE wordpress.wp_t1b_probe(id bigint);",
+      "error": "--------------\nCREATE TABLE wordpress.wp_t1b_probe(id bigint)\n--------------\n\nERROR 1142 (42000) at line 1: CREATE command denied to user 'wp_refined'@'localhost' for table `wordpress`.`wp_t1b_probe`"
+    },
+    {
+      "configuration": "refined",
+      "operation": "alter_table",
+      "category": "schema",
+      "allowed": false,
+      "exit_code": 1,
+      "statement": "ALTER TABLE wordpress.wp_t1b_probe ADD COLUMN note int;",
+      "error": "--------------\nALTER TABLE wordpress.wp_t1b_probe ADD COLUMN note int\n--------------\n\nERROR 1142 (42000) at line 1: ALTER command denied to user 'wp_refined'@'localhost' for table `wordpress`.`wp_t1b_probe`"
+    },
+    {
+      "configuration": "refined",
+      "operation": "drop_table",
+      "category": "schema",
+      "allowed": false,
+      "exit_code": 1,
+      "statement": "DROP TABLE wordpress.wp_t1b_probe;",
+      "error": "--------------\nDROP TABLE wordpress.wp_t1b_probe\n--------------\n\nERROR 1142 (42000) at line 1: DROP command denied to user 'wp_refined'@'localhost' for table `wordpress`.`wp_t1b_probe`"
+    }
+  ],
+  "note": "Direct benign SQL on synthetic fixtures, not exploit execution or an estimate of real attack success; DML can still change content and account data."
+}

@@ -1,0 +1,86 @@
+{
+  "method": "WordPress PHP APIs via CLI, with persisted-value assertions and cache flushes",
+  "identity": "wp_runtime@%",
+  "results": [
+    {
+      "feature": "post_meta_create",
+      "pass": true,
+      "db_error": "",
+      "detail": ""
+    },
+    {
+      "feature": "post_meta_read",
+      "pass": true,
+      "db_error": "",
+      "detail": ""
+    },
+    {
+      "feature": "post_meta_update",
+      "pass": true,
+      "db_error": "",
+      "detail": ""
+    },
+    {
+      "feature": "post_meta_delete",
+      "pass": true,
+      "db_error": "",
+      "detail": ""
+    },
+    {
+      "feature": "term_meta_create",
+      "pass": true,
+      "db_error": "",
+      "detail": ""
+    },
+    {
+      "feature": "term_meta_read",
+      "pass": true,
+      "db_error": "",
+      "detail": ""
+    },
+    {
+      "feature": "term_meta_update",
+      "pass": true,
+      "db_error": "",
+      "detail": ""
+    },
+    {
+      "feature": "term_meta_delete",
+      "pass": true,
+      "db_error": "",
+      "detail": ""
+    },
+    {
+      "feature": "comment_meta_create",
+      "pass": true,
+      "db_error": "",
+      "detail": ""
+    },
+    {
+      "feature": "comment_meta_read",
+      "pass": true,
+      "db_error": "",
+      "detail": ""
+    },
+    {
+      "feature": "comment_meta_update",
+      "pass": true,
+      "db_error": "",
+      "detail": ""
+    },
+    {
+      "feature": "comment_meta_delete",
+      "pass": true,
+      "db_error": "",
+      "detail": ""
+    },
+    {
+      "feature": "rename_category",
+      "pass": true,
+      "db_error": "",
+      "detail": ""
+    }
+  ],
+  "passed": 13,
+  "total": 13
+}

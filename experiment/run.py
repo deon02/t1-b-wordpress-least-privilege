@@ -25,12 +25,14 @@ def cmd(args, data=None, env=None, check=True):
 
 def dc(*args,data=None,account='runtime',check=True):
     e=os.environ.copy();e.update(envs)
-    e['APP_DB_USER']='wp_owner' if account=='baseline' else 'wp_runtime'
-    e['APP_DB_PASSWORD']=envs['OWNER_PASSWORD' if account=='baseline' else 'RUNTIME_PASSWORD']
+    user,key={'baseline':('wp_owner','OWNER_PASSWORD'),'runtime':('wp_runtime','RUNTIME_PASSWORD'),
+              'observed':('wp_observed','OBSERVED_PASSWORD'),'refined':('wp_refined','REFINED_PASSWORD')}[account]
+    e['APP_DB_USER']=user;e['APP_DB_PASSWORD']=envs[key]
     return cmd(['docker','compose','--env-file',str(ENV),'-f',str(ROOT/'compose.yaml'),*args],data,e,check)
 
 def sql(statement,user='root',check=True):
-    key={'root':'ROOT_PASSWORD','wp_owner':'OWNER_PASSWORD','wp_runtime':'RUNTIME_PASSWORD'}[user]
+    key={'root':'ROOT_PASSWORD','wp_owner':'OWNER_PASSWORD','wp_runtime':'RUNTIME_PASSWORD',
+         'wp_observed':'OBSERVED_PASSWORD','wp_refined':'REFINED_PASSWORD'}[user]
     shell='MYSQL_PWD="$MARIADB_ROOT_PASSWORD" exec mariadb -uroot --batch --raw --skip-column-names'
     if user!='root':
         return dc('exec','-T','-e','MYSQL_PWD='+envs[key],'db','mariadb','-u'+user,'--batch','--raw','--skip-column-names',data=statement.encode(),check=check)

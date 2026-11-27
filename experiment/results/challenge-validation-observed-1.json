@@ -1,0 +1,86 @@
+{
+  "method": "WordPress PHP APIs via CLI, with persisted-value assertions and cache flushes",
+  "identity": "wp_observed@%",
+  "results": [
+    {
+      "feature": "post_meta_create",
+      "pass": true,
+      "db_error": "",
+      "detail": ""
+    },
+    {
+      "feature": "post_meta_read",
+      "pass": true,
+      "db_error": "",
+      "detail": ""
+    },
+    {
+      "feature": "post_meta_update",
+      "pass": false,
+      "db_error": "UPDATE command denied to user 'wp_observed'@'172.20.0.3' for table `wordpress`.`wp_postmeta`",
+      "detail": ""
+    },
+    {
+      "feature": "post_meta_delete",
+      "pass": true,
+      "db_error": "",
+      "detail": ""
+    },
+    {
+      "feature": "term_meta_create",
+      "pass": false,
+      "db_error": "INSERT command denied to user 'wp_observed'@'172.20.0.3' for table `wordpress`.`wp_termmeta`",
+      "detail": ""
+    },
+    {
+      "feature": "term_meta_read",
+      "pass": true,
+      "db_error": "",
+      "detail": ""
+    },
+    {
+      "feature": "term_meta_update",
+      "pass": false,
+      "db_error": "UPDATE command denied to user 'wp_observed'@'172.20.0.3' for table `wordpress`.`wp_termmeta`",
+      "detail": ""
+    },
+    {
+      "feature": "term_meta_delete",
+      "pass": false,
+      "db_error": "DELETE command denied to user 'wp_observed'@'172.20.0.3' for table `wordpress`.`wp_termmeta`",
+      "detail": ""
+    },
+    {
+      "feature": "comment_meta_create",
+      "pass": false,
+      "db_error": "INSERT command denied to user 'wp_observed'@'172.20.0.3' for table `wordpress`.`wp_commentmeta`",
+      "detail": ""
+    },
+    {
+      "feature": "comment_meta_read",
+      "pass": true,
+      "db_error": "",
+      "detail": ""
+    },
+    {
+      "feature": "comment_meta_update",
+      "pass": false,
+      "db_error": "UPDATE command denied to user 'wp_observed'@'172.20.0.3' for table `wordpress`.`wp_commentmeta`",
+      "detail": ""
+    },
+    {
+      "feature": "comment_meta_delete",
+      "pass": false,
+      "db_error": "DELETE command denied to user 'wp_observed'@'172.20.0.3' for table `wordpress`.`wp_commentmeta`",
+      "detail": ""
+    },
+    {
+      "feature": "rename_category",
+      "pass": false,
+      "db_error": "UPDATE command denied to user 'wp_observed'@'172.20.0.3' for table `wordpress`.`wp_terms`",
+      "detail": ""
+    }
+  ],
+  "passed": 5,
+  "total": 13
+}

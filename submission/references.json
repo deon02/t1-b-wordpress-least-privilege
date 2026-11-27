@@ -80,5 +80,15 @@
     "n": 14,
     "text": "Grafana Labs, End of test, Grafana k6 Documentation, accessed Nov. 27, 2026.",
     "url": "https://grafana.com/docs/k6/latest/results-output/end-of-test/"
+  },
+  {
+    "n": 15,
+    "text": "WordPress, Metadata API, Common APIs Handbook, accessed Nov. 27, 2026.",
+    "url": "https://developer.wordpress.org/apis/metadata/"
+  },
+  {
+    "n": 16,
+    "text": "WordPress, wp_update_term, Code Reference, accessed Nov. 27, 2026.",
+    "url": "https://developer.wordpress.org/reference/functions/wp_update_term/"
   }
 ]

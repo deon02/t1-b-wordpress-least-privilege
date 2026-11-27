@@ -1,0 +1,72 @@
+{"index": 0, "kind": "Set", "objects": [], "privilege_units": [], "query_sha256": "dba85262f83250a1743703cea6ed3b8a9cd931b871f2c6294115a7dedb9b5adf"}
+{"index": 1, "kind": "Set", "objects": [], "privilege_units": [], "query_sha256": "726a000f26d8f306e2a62459bdd89d00319d954e315b43e78a5c24d454972bc4"}
+{"index": 2, "kind": "Select", "objects": [], "privilege_units": [], "query_sha256": "1135dc6d8897ccda1d2725849f829c8b7d9c507fac51d5cde2a313579153da35"}
+{"index": 3, "kind": "Set", "objects": [], "privilege_units": [], "query_sha256": "0450484ed2f4da998b709217875e5c181b8060000c87141eaa9bec75249c5d59"}
+{"index": 5, "kind": "Select", "objects": ["wp_options"], "privilege_units": [["wp_options", "SELECT"]], "query_sha256": "573555637c6c5d5cc0b1659895b8a263fbc1b7f1e6cd6bceaa1cd8cfbcff0100"}
+{"index": 6, "kind": "Select", "objects": ["wp_options"], "privilege_units": [["wp_options", "SELECT"]], "query_sha256": "bb59ed7ada664108554c8416ca5d3295f929876f8f6ea3bcd7d2ffddc08bf1a9"}
+{"index": 7, "kind": "Select", "objects": ["wp_options"], "privilege_units": [["wp_options", "SELECT"]], "query_sha256": "3d0557c88488c07a54bed7ce6e0ccb0c9f1e870dc0ba83b87de572f7cf54c1cd"}
+{"index": 8, "kind": "Select", "objects": ["wp_options"], "privilege_units": [["wp_options", "SELECT"]], "query_sha256": "c9846e4b37b49c38bb6f47199da9b058b434885afa2f17824ac6f65ad02c2679"}
+{"index": 9, "kind": "Select", "objects": ["wp_options"], "privilege_units": [["wp_options", "SELECT"]], "query_sha256": "1f7b10f770f71c26d80242f9f519f9d5d2e6d90b5fe538087059b952efbf2235"}
+{"index": 10, "kind": "Select", "objects": ["wp_options"], "privilege_units": [["wp_options", "SELECT"]], "query_sha256": "94508b45dc83c2651fe9a5592e1bdd505a36f90d66617ad12e92d111a26a0d33"}
+{"index": 11, "kind": "Select", "objects": ["wp_options"], "privilege_units": [["wp_options", "SELECT"]], "query_sha256": "c0331bf1732237b87a4a8a031d7922865d1ea71c5a277d6ef5241ee2816b7a7f"}
+{"index": 12, "kind": "Select", "objects": ["wp_posts"], "privilege_units": [["wp_posts", "SELECT"]], "query_sha256": "879c1c29651c84c4f008190e88202652f1e4e716a3b21d0f2401ea7db23a3d81"}
+{"index": 13, "kind": "Select", "objects": ["wp_postmeta"], "privilege_units": [["wp_postmeta", "SELECT"]], "query_sha256": "e773626d8aeca3a23f44faf9f21740d9c522e27dbef744d3e5659c5cca91d9fa"}
+{"index": 14, "kind": "Show", "objects": [], "privilege_units": [], "query_sha256": "52188d248cecc105ab286f76fa3e1f07ef51f44131f4761f6af65735d8bb0a3d"}
+{"index": 15, "kind": "Insert", "objects": ["wp_postmeta"], "privilege_units": [["wp_postmeta", "INSERT"]], "query_sha256": "467a29fcffe446c867f90a1a64c91546ab726e6b8d02325fb6360ac64ed5b254"}
+{"index": 16, "kind": "Select", "objects": ["wp_postmeta"], "privilege_units": [["wp_postmeta", "SELECT"]], "query_sha256": "32bdfcdfa270f5d18c6aeb2e49bfec90a15cb6b014dbe5b53d7c05f9f4e0f6a5"}
+{"index": 17, "kind": "Select", "objects": ["wp_postmeta"], "privilege_units": [["wp_postmeta", "SELECT"]], "query_sha256": "32bdfcdfa270f5d18c6aeb2e49bfec90a15cb6b014dbe5b53d7c05f9f4e0f6a5"}
+{"index": 18, "kind": "Select", "objects": ["wp_posts"], "privilege_units": [["wp_posts", "SELECT"]], "query_sha256": "879c1c29651c84c4f008190e88202652f1e4e716a3b21d0f2401ea7db23a3d81"}
+{"index": 19, "kind": "Select", "objects": ["wp_postmeta"], "privilege_units": [["wp_postmeta", "SELECT"]], "query_sha256": "c9a1463d7831bbc43886fa45fe803da463dd4c6cf7c5537f51ad0b51a927b2da"}
+{"index": 20, "kind": "Update", "objects": ["wp_postmeta"], "privilege_units": [["wp_postmeta", "SELECT"], ["wp_postmeta", "UPDATE"]], "query_sha256": "fc949ca43d687d29a5c3b6181b7af50ec68de5073af4992ac36d92ed7a0f6185"}
+{"index": 21, "kind": "Select", "objects": ["wp_postmeta"], "privilege_units": [["wp_postmeta", "SELECT"]], "query_sha256": "32bdfcdfa270f5d18c6aeb2e49bfec90a15cb6b014dbe5b53d7c05f9f4e0f6a5"}
+{"index": 22, "kind": "Select", "objects": ["wp_postmeta"], "privilege_units": [["wp_postmeta", "SELECT"]], "query_sha256": "c9a1463d7831bbc43886fa45fe803da463dd4c6cf7c5537f51ad0b51a927b2da"}
+{"index": 23, "kind": "Delete", "objects": ["wp_postmeta"], "privilege_units": [["wp_postmeta", "DELETE"], ["wp_postmeta", "SELECT"]], "query_sha256": "6ad2fa5b87c9cc6ab3a86392cb926b70c60aa9a7c231eede6dea03699234f4d1"}
+{"index": 24, "kind": "Select", "objects": ["wp_postmeta"], "privilege_units": [["wp_postmeta", "SELECT"]], "query_sha256": "32bdfcdfa270f5d18c6aeb2e49bfec90a15cb6b014dbe5b53d7c05f9f4e0f6a5"}
+{"index": 25, "kind": "Select", "objects": ["wp_term_taxonomy", "wp_terms"], "privilege_units": [["wp_term_taxonomy", "SELECT"], ["wp_terms", "SELECT"]], "query_sha256": "65dcbb53d58fdc83b4bdce03794f7a605db837f4426bb2e8c27cb51d606c049d"}
+{"index": 26, "kind": "Select", "objects": ["wp_options"], "privilege_units": [["wp_options", "SELECT"]], "query_sha256": "573555637c6c5d5cc0b1659895b8a263fbc1b7f1e6cd6bceaa1cd8cfbcff0100"}
+{"index": 27, "kind": "Select", "objects": ["wp_termmeta"], "privilege_units": [["wp_termmeta", "SELECT"]], "query_sha256": "04643aa67826e76c3c2004caafe79abb032b73120d79cde991ff139e1a27636c"}
+{"index": 28, "kind": "Show", "objects": [], "privilege_units": [], "query_sha256": "4ab617e3e0a2c825fc1a77f69dd4b11b38d7c947ed7b5eff2c7eadabe54299ef"}
+{"index": 29, "kind": "Insert", "objects": ["wp_termmeta"], "privilege_units": [["wp_termmeta", "INSERT"]], "query_sha256": "4df153b8b7ae630d8350471e90478d148efa24c1751ff3e1c70b4864dd871c98"}
+{"index": 30, "kind": "Select", "objects": ["wp_options"], "privilege_units": [["wp_options", "SELECT"]], "query_sha256": "573555637c6c5d5cc0b1659895b8a263fbc1b7f1e6cd6bceaa1cd8cfbcff0100"}
+{"index": 31, "kind": "Select", "objects": ["wp_termmeta"], "privilege_units": [["wp_termmeta", "SELECT"]], "query_sha256": "d6d57e975e1cd5b49a527641c69dd750f7784ae68a1a314ba3c5332a34cc9795"}
+{"index": 32, "kind": "Select", "objects": ["wp_options"], "privilege_units": [["wp_options", "SELECT"]], "query_sha256": "573555637c6c5d5cc0b1659895b8a263fbc1b7f1e6cd6bceaa1cd8cfbcff0100"}
+{"index": 33, "kind": "Select", "objects": ["wp_termmeta"], "privilege_units": [["wp_termmeta", "SELECT"]], "query_sha256": "d6d57e975e1cd5b49a527641c69dd750f7784ae68a1a314ba3c5332a34cc9795"}
+{"index": 34, "kind": "Select", "objects": ["wp_term_taxonomy", "wp_terms"], "privilege_units": [["wp_term_taxonomy", "SELECT"], ["wp_terms", "SELECT"]], "query_sha256": "65dcbb53d58fdc83b4bdce03794f7a605db837f4426bb2e8c27cb51d606c049d"}
+{"index": 35, "kind": "Select", "objects": ["wp_termmeta"], "privilege_units": [["wp_termmeta", "SELECT"]], "query_sha256": "6bda5496be1c8aaee9b115fadf29965a6183677c62884ea5517f80212be704a4"}
+{"index": 36, "kind": "Update", "objects": ["wp_termmeta"], "privilege_units": [["wp_termmeta", "SELECT"], ["wp_termmeta", "UPDATE"]], "query_sha256": "46f946c6fb4fed71031e11c37c258392151652a77b7e8cdba489dfa21576c574"}
+{"index": 37, "kind": "Select", "objects": ["wp_options"], "privilege_units": [["wp_options", "SELECT"]], "query_sha256": "573555637c6c5d5cc0b1659895b8a263fbc1b7f1e6cd6bceaa1cd8cfbcff0100"}
+{"index": 38, "kind": "Select", "objects": ["wp_termmeta"], "privilege_units": [["wp_termmeta", "SELECT"]], "query_sha256": "d6d57e975e1cd5b49a527641c69dd750f7784ae68a1a314ba3c5332a34cc9795"}
+{"index": 39, "kind": "Select", "objects": ["wp_termmeta"], "privilege_units": [["wp_termmeta", "SELECT"]], "query_sha256": "6bda5496be1c8aaee9b115fadf29965a6183677c62884ea5517f80212be704a4"}
+{"index": 40, "kind": "Delete", "objects": ["wp_termmeta"], "privilege_units": [["wp_termmeta", "DELETE"], ["wp_termmeta", "SELECT"]], "query_sha256": "d3ccfd99cacf1b8011092bfb869c847c4eaec7a81b0506e59e350f931d1e778d"}
+{"index": 41, "kind": "Select", "objects": ["wp_options"], "privilege_units": [["wp_options", "SELECT"]], "query_sha256": "573555637c6c5d5cc0b1659895b8a263fbc1b7f1e6cd6bceaa1cd8cfbcff0100"}
+{"index": 42, "kind": "Select", "objects": ["wp_termmeta"], "privilege_units": [["wp_termmeta", "SELECT"]], "query_sha256": "d6d57e975e1cd5b49a527641c69dd750f7784ae68a1a314ba3c5332a34cc9795"}
+{"index": 43, "kind": "Select", "objects": ["wp_comments"], "privilege_units": [["wp_comments", "SELECT"]], "query_sha256": "7560cf42a6e565fabca8415c2e3a0fd39c6242e5a6583e6e949f09a8cf1bad06"}
+{"index": 44, "kind": "Select", "objects": ["wp_commentmeta"], "privilege_units": [["wp_commentmeta", "SELECT"]], "query_sha256": "882da4e68daf882eedfd71fc5e6cd3db7ec9bc46fb84e5fdb80f86babbcf8778"}
+{"index": 45, "kind": "Show", "objects": [], "privilege_units": [], "query_sha256": "54d84ae86ec5035b25174748626a9baa9c238948483e838db76f935e70cb7466"}
+{"index": 46, "kind": "Insert", "objects": ["wp_commentmeta"], "privilege_units": [["wp_commentmeta", "INSERT"]], "query_sha256": "5c2b88c04385c6ac14958d3e119aad85fe565d5e1630dc062d951e29d7fecf51"}
+{"index": 47, "kind": "Select", "objects": ["wp_commentmeta"], "privilege_units": [["wp_commentmeta", "SELECT"]], "query_sha256": "a167b3e8c333366387c1e987045456184574f43c7d371ec225f2649e067000b9"}
+{"index": 48, "kind": "Select", "objects": ["wp_commentmeta"], "privilege_units": [["wp_commentmeta", "SELECT"]], "query_sha256": "a167b3e8c333366387c1e987045456184574f43c7d371ec225f2649e067000b9"}
+{"index": 49, "kind": "Select", "objects": ["wp_comments"], "privilege_units": [["wp_comments", "SELECT"]], "query_sha256": "7560cf42a6e565fabca8415c2e3a0fd39c6242e5a6583e6e949f09a8cf1bad06"}
+{"index": 50, "kind": "Select", "objects": ["wp_commentmeta"], "privilege_units": [["wp_commentmeta", "SELECT"]], "query_sha256": "8ad316e96ec340a14b3e9da17b08c17820f9b8eafeb6551566276362a125fc19"}
+{"index": 51, "kind": "Update", "objects": ["wp_commentmeta"], "privilege_units": [["wp_commentmeta", "SELECT"], ["wp_commentmeta", "UPDATE"]], "query_sha256": "87ebec3ee04a87586122c14cbf85ae5af9b5abfb77ceadbfb158ba7677ff63f2"}
+{"index": 52, "kind": "Select", "objects": ["wp_commentmeta"], "privilege_units": [["wp_commentmeta", "SELECT"]], "query_sha256": "a167b3e8c333366387c1e987045456184574f43c7d371ec225f2649e067000b9"}
+{"index": 53, "kind": "Select", "objects": ["wp_commentmeta"], "privilege_units": [["wp_commentmeta", "SELECT"]], "query_sha256": "8ad316e96ec340a14b3e9da17b08c17820f9b8eafeb6551566276362a125fc19"}
+{"index": 54, "kind": "Delete", "objects": ["wp_commentmeta"], "privilege_units": [["wp_commentmeta", "DELETE"], ["wp_commentmeta", "SELECT"]], "query_sha256": "0717db72a975addbede7cae9f4f2c5e987bb4f7770e56cae4d5d2fecd8756d19"}
+{"index": 55, "kind": "Select", "objects": ["wp_commentmeta"], "privilege_units": [["wp_commentmeta", "SELECT"]], "query_sha256": "a167b3e8c333366387c1e987045456184574f43c7d371ec225f2649e067000b9"}
+{"index": 56, "kind": "Select", "objects": ["wp_term_taxonomy", "wp_terms"], "privilege_units": [["wp_term_taxonomy", "SELECT"], ["wp_terms", "SELECT"]], "query_sha256": "65dcbb53d58fdc83b4bdce03794f7a605db837f4426bb2e8c27cb51d606c049d"}
+{"index": 57, "kind": "Select", "objects": ["wp_term_taxonomy", "wp_terms"], "privilege_units": [["wp_term_taxonomy", "SELECT"], ["wp_terms", "SELECT"]], "query_sha256": "42f71c744494f748d5d64c8ed290ee1515613bb5ac220f35c63898fa15e40418"}
+{"index": 58, "kind": "Select", "objects": ["wp_term_taxonomy", "wp_terms"], "privilege_units": [["wp_term_taxonomy", "SELECT"], ["wp_terms", "SELECT"]], "query_sha256": "f1f5a932caac124887241e3f1930b245111b9225215619ffae6a7f17cb14c274"}
+{"index": 59, "kind": "Select", "objects": ["wp_term_taxonomy"], "privilege_units": [["wp_term_taxonomy", "SELECT"]], "query_sha256": "66262eec540c5c50cbf905287ef32ffe8db0a6ef0c0cd95fafd693be40cb9fa5"}
+{"index": 60, "kind": "Show", "objects": [], "privilege_units": [], "query_sha256": "e7499f73e616ba57d6046d4c7834f48f50cd56ff2c693c04e9c59925bdf76661"}
+{"index": 61, "kind": "Update", "objects": ["wp_terms"], "privilege_units": [["wp_terms", "SELECT"], ["wp_terms", "UPDATE"]], "query_sha256": "0d2242a66584f0e1c597fdd54790dedd263aa578fc4d837932739036314110e1"}
+{"index": 62, "kind": "Show", "objects": [], "privilege_units": [], "query_sha256": "e123c82d0038cdd6f45a2f7b91952f80b0e781e85129ee37e2e356024896fcfb"}
+{"index": 63, "kind": "Update", "objects": ["wp_term_taxonomy"], "privilege_units": [["wp_term_taxonomy", "SELECT"], ["wp_term_taxonomy", "UPDATE"]], "query_sha256": "7fde3f0494ebead2f28b508aed36b4d6684ee83dec47ea3120238e623db6fb28"}
+{"index": 64, "kind": "Select", "objects": ["wp_options"], "privilege_units": [["wp_options", "SELECT"]], "query_sha256": "c53bfaee5962f3299e0f70ede368aee241b810a2669d39dae345f0e2872fba4f"}
+{"index": 65, "kind": "Show", "objects": [], "privilege_units": [], "query_sha256": "500df668f6b7036430aaa9f01f84656ceefc7dee20a4ba4a28183e46bc9b1516"}
+{"index": 66, "kind": "Delete", "objects": ["wp_options"], "privilege_units": [["wp_options", "DELETE"], ["wp_options", "SELECT"]], "query_sha256": "0d94c30238797f7300347125620aec50c46923c8867363c91eb860475162db47"}
+{"index": 67, "kind": "Select", "objects": ["wp_options"], "privilege_units": [["wp_options", "SELECT"]], "query_sha256": "573555637c6c5d5cc0b1659895b8a263fbc1b7f1e6cd6bceaa1cd8cfbcff0100"}
+{"index": 68, "kind": "Select", "objects": ["wp_term_taxonomy", "wp_terms"], "privilege_units": [["wp_term_taxonomy", "SELECT"], ["wp_terms", "SELECT"]], "query_sha256": "ad2d557b3803f50e435dd0217440e1446346fba3949f3b5a365a41f61f2d9791"}
+{"index": 69, "kind": "Select", "objects": ["wp_term_taxonomy", "wp_terms"], "privilege_units": [["wp_term_taxonomy", "SELECT"], ["wp_terms", "SELECT"]], "query_sha256": "3be0d967972cde659e71e3ecebe241d02b08330c67cd23eb02ec871e9987646a"}
+{"index": 70, "kind": "Insert", "objects": ["wp_options"], "privilege_units": [["wp_options", "INSERT"], ["wp_options", "UPDATE"]], "query_sha256": "5b68359bd3407a94c9c8fddcd612fc5a4763a78d338c98f145b3937314f84ed3"}
+{"index": 71, "kind": "Select", "objects": ["wp_term_taxonomy", "wp_terms"], "privilege_units": [["wp_term_taxonomy", "SELECT"], ["wp_terms", "SELECT"]], "query_sha256": "65dcbb53d58fdc83b4bdce03794f7a605db837f4426bb2e8c27cb51d606c049d"}
+{"index": 72, "kind": "Select", "objects": [], "privilege_units": [], "query_sha256": "79ca4e3cdaac133590e4cf4cefab76ad792a01472372617242cb8455888ef394"}

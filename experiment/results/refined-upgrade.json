@@ -1,0 +1,13 @@
+{
+  "core_upgrade": {
+    "version": "6.9",
+    "schema": "60717",
+    "expected_schema": 60717,
+    "error": ""
+  },
+  "identity": "READY:wp_refined@%",
+  "verified_checksums": 2913,
+  "core_passed": 23,
+  "challenge_passed": 13,
+  "total": 36
+}

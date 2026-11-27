@@ -1,0 +1,116 @@
+{
+  "original_core_checks": 23,
+  "extra_challenge_checks": 13,
+  "observed_core_passed": 23,
+  "validation": [
+    {
+      "configuration": "baseline",
+      "repetition": 1,
+      "passed": 13,
+      "total": 13
+    },
+    {
+      "configuration": "runtime",
+      "repetition": 1,
+      "passed": 13,
+      "total": 13
+    },
+    {
+      "configuration": "observed",
+      "repetition": 1,
+      "passed": 5,
+      "total": 13
+    },
+    {
+      "configuration": "refined",
+      "repetition": 1,
+      "passed": 13,
+      "total": 13
+    },
+    {
+      "configuration": "baseline",
+      "repetition": 2,
+      "passed": 13,
+      "total": 13
+    },
+    {
+      "configuration": "runtime",
+      "repetition": 2,
+      "passed": 13,
+      "total": 13
+    },
+    {
+      "configuration": "observed",
+      "repetition": 2,
+      "passed": 5,
+      "total": 13
+    },
+    {
+      "configuration": "refined",
+      "repetition": 2,
+      "passed": 13,
+      "total": 13
+    },
+    {
+      "configuration": "baseline",
+      "repetition": 3,
+      "passed": 13,
+      "total": 13
+    },
+    {
+      "configuration": "runtime",
+      "repetition": 3,
+      "passed": 13,
+      "total": 13
+    },
+    {
+      "configuration": "observed",
+      "repetition": 3,
+      "passed": 5,
+      "total": 13
+    },
+    {
+      "configuration": "refined",
+      "repetition": 3,
+      "passed": 13,
+      "total": 13
+    }
+  ],
+  "added_units": [
+    [
+      "wp_commentmeta",
+      "DELETE"
+    ],
+    [
+      "wp_commentmeta",
+      "INSERT"
+    ],
+    [
+      "wp_commentmeta",
+      "UPDATE"
+    ],
+    [
+      "wp_postmeta",
+      "UPDATE"
+    ],
+    [
+      "wp_termmeta",
+      "DELETE"
+    ],
+    [
+      "wp_termmeta",
+      "INSERT"
+    ],
+    [
+      "wp_termmeta",
+      "UPDATE"
+    ],
+    [
+      "wp_terms",
+      "UPDATE"
+    ]
+  ],
+  "observed_units": 37,
+  "refined_units": 45,
+  "scope": "Core uses browser/REST; challenge uses actual WordPress metadata and taxonomy PHP APIs through CLI, with stored-value assertions."
+}

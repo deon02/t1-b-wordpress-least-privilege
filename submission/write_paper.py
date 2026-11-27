@@ -119,6 +119,9 @@ def make():
     manuscript={'title':'Closing the Database Privilege Gap in WordPress',
                 'subtitle':'A measured evaluation of runtime and maintenance accounts',
                 'author':'Deon Hyskollari','lecturer':'Ledia Bozo','date':'27 November 2026','pages':pages}
+    if (R/'extension-analysis.json').exists():
+        from extend_paper import enhance
+        manuscript=enhance(manuscript)
     (OUT/'paper-content.json').write_text(json.dumps(manuscript,indent=2)+'\n')
     text=[manuscript['title'],manuscript['author'],'Lecturer '+manuscript['lecturer'],manuscript['date']]
     for page in pages:
