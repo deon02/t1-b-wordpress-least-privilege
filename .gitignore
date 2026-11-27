@@ -1,0 +1,6 @@
+experiment/private/
+.venv/
+node_modules/
+__pycache__/
+work/
+.env

@@ -1,0 +1,117 @@
+{
+  "features_defined": [
+    "login",
+    "dashboard",
+    "publish_post",
+    "public_view",
+    "edit_post",
+    "create_page",
+    "create_category",
+    "create_tag",
+    "assign_taxonomy",
+    "upload_media",
+    "create_comment",
+    "moderate_comment",
+    "create_user",
+    "edit_user",
+    "trash_post",
+    "restore_post",
+    "delete_post",
+    "delete_page",
+    "delete_media",
+    "delete_comment",
+    "delete_user",
+    "delete_category",
+    "delete_tag"
+  ],
+  "results": [
+    {
+      "feature": "login",
+      "pass": true,
+      "seconds": 3.7387251669999984
+    },
+    {
+      "feature": "dashboard",
+      "pass": true,
+      "seconds": 0.0037277909999957615
+    },
+    {
+      "feature": "publish_post",
+      "pass": true,
+      "seconds": 0.357179084000002
+    },
+    {
+      "feature": "public_view",
+      "pass": true,
+      "seconds": 0.08045629200000093
+    },
+    {
+      "feature": "edit_post",
+      "pass": true,
+      "seconds": 0.06109912500000547
+    },
+    {
+      "feature": "create_page",
+      "pass": true,
+      "seconds": 0.012416291999997497
+    },
+    {
+      "feature": "create_category",
+      "pass": true,
+      "seconds": 0.010311584000000096
+    },
+    {
+      "feature": "create_tag",
+      "pass": true,
+      "seconds": 0.009543833000002167
+    },
+    {
+      "feature": "assign_taxonomy",
+      "pass": true,
+      "seconds": 0.012923457999995946
+    },
+    {
+      "feature": "upload_media",
+      "pass": true,
+      "seconds": 0.02471733299999812
+    },
+    {
+      "feature": "create_comment",
+      "pass": true,
+      "seconds": 0.011856166999997697
+    },
+    {
+      "feature": "moderate_comment",
+      "pass": true,
+      "seconds": 0.009980292000001612
+    },
+    {
+      "feature": "create_user",
+      "pass": true,
+      "seconds": 0.05736954199999644
+    },
+    {
+      "feature": "edit_user",
+      "pass": true,
+      "seconds": 0.010984583000002601
+    },
+    {
+      "feature": "trash_post",
+      "pass": true,
+      "seconds": 0.01585383400000495
+    },
+    {
+      "feature": "restore_post",
+      "pass": true,
+      "seconds": 0.014510957999995355
+    },
+    {
+      "feature": "delete_comment",
+      "pass": false,
+      "error": "DELETE comments/2&force=true: HTTP 500: {\"code\":\"rest_cannot_delete\",\"message\":\"The comment cannot be deleted.\",\"data\":{\"status\":500}}"
+    }
+  ],
+  "passed": 16,
+  "total": 23,
+  "method": "Playwright browser login and public views; cookie-authenticated REST mutations"
+}

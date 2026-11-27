@@ -1,0 +1,84 @@
+[
+  {
+    "n": 1,
+    "text": "OWASP Foundation, Database Security Cheat Sheet, OWASP Cheat Sheet Series, accessed Nov. 27, 2026.",
+    "url": "https://cheatsheetseries.owasp.org/cheatsheets/Database_Security_Cheat_Sheet.html"
+  },
+  {
+    "n": 2,
+    "text": "WordPress, Hardening WordPress, Advanced Administration Handbook, accessed Nov. 27, 2026.",
+    "url": "https://developer.wordpress.org/advanced-administration/security/hardening/"
+  },
+  {
+    "n": 3,
+    "text": "MariaDB, GRANT, MariaDB Server Documentation, accessed Nov. 27, 2026.",
+    "url": "https://mariadb.com/docs/server/reference/sql-statements/account-management-sql-statements/grant"
+  },
+  {
+    "n": 4,
+    "text": "A. P. Felt, M. Finifter, J. Weinberger, and D. Wagner, \"Diesel: Applying Privilege Separation to Database Access,\" in Proc. ACM ASIACCS, 2011.",
+    "url": "https://people.eecs.berkeley.edu/~daw/papers/diesel-asia11.pdf",
+    "peer_reviewed": true,
+    "year": 2011
+  },
+  {
+    "n": 5,
+    "text": "E. Zigmond, S. Chong, C. Dimoulas, and S. Moore, \"Fine-Grained, Language-Based Access Control for Database-Backed Applications,\" The Art, Science, and Engineering of Programming, vol. 4, no. 2, 2020.",
+    "url": "https://people.seas.harvard.edu/~chong/abstracts/ZigmondCDM2020.html",
+    "peer_reviewed": true,
+    "year": 2020
+  },
+  {
+    "n": 6,
+    "text": "W. Zhang, E. Sheng, M. Chang, A. Panda, M. Sagiv, and S. Shenker, \"Blockaid: Data Access Policy Enforcement for Web Applications,\" in Proc. OSDI, 2022, pp. 701-718.",
+    "url": "https://www.usenix.org/conference/osdi22/presentation/zhang",
+    "peer_reviewed": true,
+    "year": 2022
+  },
+  {
+    "n": 7,
+    "text": "A. Marzoev et al., \"Towards Multiverse Databases,\" in Proc. ACM HotOS, 2019, pp. 88-95, doi: 10.1145/3317550.3321425.",
+    "url": "https://pdos.csail.mit.edu/papers/multiversedb:hotos19.pdf",
+    "peer_reviewed": true,
+    "year": 2019
+  },
+  {
+    "n": 8,
+    "text": "L. Cao, L. Meng, D. Stefan, and E. Fernandes, \"Stateful Least Privilege Authorization for the Cloud,\" in Proc. USENIX Security, 2024, pp. 3477-3494.",
+    "url": "https://www.usenix.org/conference/usenixsecurity24/presentation/cao-leo",
+    "peer_reviewed": true,
+    "year": 2024
+  },
+  {
+    "n": 9,
+    "text": "W. Zhang, D. Bali, J. Kerney, A. Panda, and S. Shenker, \"Extracting Database Access-Control Policies from Web Applications,\" in Proc. OSDI, 2026, pp. 249-270.",
+    "url": "https://www.usenix.org/conference/osdi26/presentation/zhang-wen",
+    "peer_reviewed": true,
+    "year": 2026
+  },
+  {
+    "n": 10,
+    "text": "M. Souppaya, K. Scarfone, and D. Dodson, Secure Software Development Framework Version 1.1, NIST SP 800-218, Feb. 2022, doi 10.6028/NIST.SP.800-218.",
+    "url": "https://csrc.nist.gov/pubs/sp/800/218/final"
+  },
+  {
+    "n": 11,
+    "text": "MITRE, CWE 250 Execution with Unnecessary Privileges, Common Weakness Enumeration, accessed Nov. 27, 2026.",
+    "url": "https://cwe.mitre.org/data/definitions/250.html"
+  },
+  {
+    "n": 12,
+    "text": "Center for Internet Security, CIS Benchmarks, accessed Nov. 27, 2026.",
+    "url": "https://www.cisecurity.org/cis-benchmarks"
+  },
+  {
+    "n": 13,
+    "text": "WordPress, Version 6.9, WordPress Documentation, Dec. 2025, accessed Nov. 27, 2026.",
+    "url": "https://wordpress.org/documentation/wordpress-version/version-6-9/"
+  },
+  {
+    "n": 14,
+    "text": "Grafana Labs, End of test, Grafana k6 Documentation, accessed Nov. 27, 2026.",
+    "url": "https://grafana.com/docs/k6/latest/results-output/end-of-test/"
+  }
+]

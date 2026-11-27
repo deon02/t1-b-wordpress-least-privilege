@@ -1,0 +1,31 @@
+{
+  "runtime_probes": [
+    {
+      "privilege": "CREATE",
+      "statement": "CREATE TABLE wordpress.wp_t1b_new(id bigint);",
+      "exit_code": 1,
+      "error": "--------------\nCREATE TABLE wordpress.wp_t1b_new(id bigint)\n--------------\n\nERROR 1142 (42000) at line 1: CREATE command denied to user 'wp_runtime'@'localhost' for table `wordpress`.`wp_t1b_new`"
+    },
+    {
+      "privilege": "ALTER",
+      "statement": "ALTER TABLE wordpress.wp_t1b_migration ADD COLUMN version int;",
+      "exit_code": 1,
+      "error": "--------------\nALTER TABLE wordpress.wp_t1b_migration ADD COLUMN version int\n--------------\n\nERROR 1142 (42000) at line 1: ALTER command denied to user 'wp_runtime'@'localhost' for table `wordpress`.`wp_t1b_migration`"
+    },
+    {
+      "privilege": "INDEX",
+      "statement": "CREATE INDEX t1b_probe ON wordpress.wp_t1b_migration(id);",
+      "exit_code": 1,
+      "error": "--------------\nCREATE INDEX t1b_probe ON wordpress.wp_t1b_migration(id)\n--------------\n\nERROR 1142 (42000) at line 1: INDEX command denied to user 'wp_runtime'@'localhost' for table `wordpress`.`wp_t1b_migration`"
+    },
+    {
+      "privilege": "DROP",
+      "statement": "DROP TABLE wordpress.wp_t1b_migration;",
+      "exit_code": 1,
+      "error": "--------------\nDROP TABLE wordpress.wp_t1b_migration\n--------------\n\nERROR 1142 (42000) at line 1: DROP command denied to user 'wp_runtime'@'localhost' for table `wordpress`.`wp_t1b_migration`"
+    }
+  ],
+  "owner_migration_exit": 0,
+  "owner_error": "",
+  "runtime_grants_unchanged": true
+}

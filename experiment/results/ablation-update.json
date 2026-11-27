@@ -1,0 +1,57 @@
+{
+  "features_defined": [
+    "login",
+    "dashboard",
+    "publish_post",
+    "public_view",
+    "edit_post",
+    "create_page",
+    "create_category",
+    "create_tag",
+    "assign_taxonomy",
+    "upload_media",
+    "create_comment",
+    "moderate_comment",
+    "create_user",
+    "edit_user",
+    "trash_post",
+    "restore_post",
+    "delete_post",
+    "delete_page",
+    "delete_media",
+    "delete_comment",
+    "delete_user",
+    "delete_category",
+    "delete_tag"
+  ],
+  "results": [
+    {
+      "feature": "login",
+      "pass": true,
+      "seconds": 4.104778082999999
+    },
+    {
+      "feature": "dashboard",
+      "pass": true,
+      "seconds": 0.005673874999999384
+    },
+    {
+      "feature": "publish_post",
+      "pass": true,
+      "seconds": 0.3572616250000067
+    },
+    {
+      "feature": "public_view",
+      "pass": true,
+      "seconds": 0.07963904200000371
+    },
+    {
+      "feature": "edit_post",
+      "pass": false,
+      "error": "POST posts/35: HTTP 500: {\"code\":\"db_update_error\",\"message\":\"Could not update post in the database.\",\"data\":{\"status\":500},\"additional_data\":[\"UPDATE command denied to user 'wp_runtime'@'172.20.0.3' for table `wordpress`.`wp_posts`\"]}"
+    }
+  ],
+  "passed": 4,
+  "total": 23,
+  "method": "Playwright browser login and public views; cookie-authenticated REST mutations"
+}

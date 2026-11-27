@@ -1,0 +1,58 @@
+{
+  "accounts": {
+    "wp_owner": {
+      "schema_privileges": [
+        "ALTER",
+        "ALTER ROUTINE",
+        "CREATE",
+        "CREATE ROUTINE",
+        "CREATE TEMPORARY TABLES",
+        "CREATE VIEW",
+        "DELETE",
+        "DELETE HISTORY",
+        "DROP",
+        "EVENT",
+        "EXECUTE",
+        "INDEX",
+        "INSERT",
+        "LOCK TABLES",
+        "REFERENCES",
+        "SELECT",
+        "SHOW CREATE ROUTINE",
+        "SHOW VIEW",
+        "TRIGGER",
+        "UPDATE"
+      ],
+      "grantable": [
+        "NO"
+      ]
+    },
+    "wp_runtime": {
+      "schema_privileges": [
+        "DELETE",
+        "INSERT",
+        "SELECT",
+        "UPDATE"
+      ],
+      "grantable": [
+        "NO"
+      ]
+    }
+  },
+  "table_scoped_privileges": [
+    "ALTER",
+    "CREATE",
+    "CREATE VIEW",
+    "DELETE",
+    "DELETE HISTORY",
+    "DROP",
+    "GRANT OPTION",
+    "INDEX",
+    "INSERT",
+    "REFERENCES",
+    "SELECT",
+    "SHOW VIEW",
+    "TRIGGER",
+    "UPDATE"
+  ]
+}

@@ -1,0 +1,22 @@
+
+     ✓ HTTP 200
+     ✓ nonempty body
+
+   ✓ checks.........................: 100.00% 13160 out of 13160
+     data_received..................: 394 MB  13 MB/s
+     data_sent......................: 609 kB  20 kB/s
+     http_req_blocked...............: avg=3.82µs   med=1.62µs  p(95)=3.45µs   min=416ns  max=1.26ms 
+     http_req_connecting............: avg=734ns    med=0s      p(95)=0s       min=0s     max=1.06ms 
+     http_req_duration..............: avg=18.06ms  med=19.2ms  p(95)=23.3ms   min=9.62ms max=49.84ms
+       { expected_response:true }...: avg=18.06ms  med=19.2ms  p(95)=23.3ms   min=9.62ms max=49.84ms
+   ✓ http_req_failed................: 0.00%   0 out of 6580
+     http_req_receiving.............: avg=323.15µs med=311.5µs p(95)=661.23µs min=10.2µs max=3.21ms 
+     http_req_sending...............: avg=11.91µs  med=4.54µs  p(95)=11.29µs  min=1.37µs max=1.9ms  
+     http_req_tls_handshaking.......: avg=0s       med=0s      p(95)=0s       min=0s     max=0s     
+     http_req_waiting...............: avg=17.72ms  med=18.86ms p(95)=22.81ms  min=9.55ms max=49.22ms
+     http_reqs......................: 6580    219.324351/s
+     iteration_duration.............: avg=18.23ms  med=19.34ms p(95)=23.53ms  min=9.67ms max=49.95ms
+     iterations.....................: 6580    219.324351/s
+     vus............................: 4       min=4              max=4
+     vus_max........................: 4       min=4              max=4
+

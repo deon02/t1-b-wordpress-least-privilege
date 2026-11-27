@@ -1,0 +1,20 @@
+{
+  "before": {
+    "version": "6.8.3",
+    "schema": "60421",
+    "account": "wp_owner@%"
+  },
+  "after": {
+    "version": "6.9",
+    "schema": "60717",
+    "expected_schema": 60717,
+    "account": "wp_owner@%",
+    "last_db_error": ""
+  },
+  "verified_core_checksums": 2913,
+  "runtime_identity_after": "READY:wp_runtime@%",
+  "functional_passed": 23,
+  "functional_defined": 23,
+  "upgrade_success": true,
+  "note": "Actual core upgrade performed by maintenance account; separate synthetic migration checks demonstrate CREATE, ALTER, INDEX, DROP boundary. This does not establish that all future upgrades need those privileges."
+}

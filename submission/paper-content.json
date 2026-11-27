@@ -1,0 +1,507 @@
+{
+  "title": "Closing the Database Privilege Gap in WordPress",
+  "subtitle": "A measured evaluation of runtime and maintenance accounts",
+  "author": "Deon Hyskollari",
+  "lecturer": "Ledia Bozo",
+  "date": "27 November 2026",
+  "pages": [
+    [
+      {
+        "kind": "heading",
+        "text": "Abstract"
+      },
+      {
+        "kind": "paragraph",
+        "text": "Database backed applications often reuse installation credentials during ordinary operation. I evaluate a two account model for WordPress 6.8.3 on MariaDB 11.4.13, separating schema maintenance from a runtime account with SELECT, INSERT, UPDATE and DELETE. An isolated Docker deployment uses a synthetic dataset, a 23 check Playwright workload, query traces and five paired k6 repetitions per account. Both configurations pass all 115 functional checks. In a declared finite object model, the granted set falls from 163 to 48 object privilege units, while the exercised set remains 37; the Privilege Gap Ratio falls from 77.3% to 22.9%. Run level latency and throughput estimates are reported with confidence intervals rather than inferred from functional success. Removing each DML privilege exposes a failure that is corrected by restoring that privilege. A real WordPress 6.9 upgrade is executed with the maintenance account and followed by the runtime workload. These results support a practical separation of everyday and maintenance authority for this installation, without establishing a globally minimal policy, universal plugin compatibility or production performance equivalence."
+      },
+      {
+        "kind": "paragraph",
+        "text": "Index Terms \u2014 database security, least privilege, WordPress, MariaDB, reproducible measurement."
+      },
+      {
+        "kind": "heading",
+        "text": "I  Introduction"
+      },
+      {
+        "kind": "paragraph",
+        "text": "A database account is a security boundary inside a web deployment. If the same account can read application data, rewrite content and alter database structures, compromise of the application exposes all of those capabilities. Parameterised queries address one source of compromise, but they do not reduce the authority inherited by code that already runs with valid database credentials. This study examines the authority of the application connection rather than attempting to find or exploit an injection vulnerability."
+      },
+      {
+        "kind": "paragraph",
+        "text": "The practical setting is a WordPress laboratory originally configured with a schema wide account. Preliminary manual tests established that publishing, viewing and editing one post worked under both the original account and a four privilege runtime account. Those observations motivated a controlled experiment with a larger declared workload and repeatable evidence collection. The original laboratory remains separate from the synthetic research deployment, so its historical posts are not part of the benchmark dataset."
+      },
+      {
+        "kind": "paragraph",
+        "text": "RQ1 asks how far the runtime privilege gap can be reduced while all defined functional checks pass. RQ2 asks what change the account model produces in median latency, 95th percentile latency and throughput. RQ3 asks which privilege families cannot be removed from the tested runtime policy and when maintenance privileges are needed. These questions separate functionality, observed authority and timing; a passing application does not by itself demonstrate minimal privileges or negligible overhead."
+      },
+      {
+        "kind": "paragraph",
+        "text": "The contribution is a reproducible evaluation of an existing least privilege design in a pinned WordPress and MariaDB deployment. I provide versioned SQL, an automated feature workload, a catalogue of denial and recovery observations, structural query traces, paired timing data and an upgrade procedure. The contribution is empirical and specific to this environment; I do not claim a new access control mechanism or a policy suitable for every WordPress installation."
+      },
+      {
+        "kind": "paragraph",
+        "text": "The study covers the base assignment with one application. It does not meet the two application scale required for the T1 B research bonus. No measurements from the T1 A or T1 C groups were available, so their findings are not attributed or invented; this package supplies an independent baseline that can later be compared with those groups."
+      }
+    ],
+    [
+      {
+        "kind": "heading",
+        "text": "II  Background and Related Work"
+      },
+      {
+        "kind": "paragraph",
+        "text": "MariaDB grants permissions to database identities rather than to WordPress users. A WordPress administrator and an anonymous reader normally share the configured application connection. Removing schema privileges from that connection therefore limits database operations across application requests, while WordPress remains responsible for distinguishing its own users. The owner account in this experiment means an account with schema wide maintenance authority, not PostgreSQL object ownership semantics [3]."
+      },
+      {
+        "kind": "paragraph",
+        "text": "The two account design gives wp_owner all privileges within the wordpress schema and gives wp_runtime four DML privilege types. Neither account receives global FILE, SUPER or CREATE USER authority, and neither can grant permissions to another account. The runtime process is configured with only runtime credentials. Maintenance uses an explicit temporary connection change, followed by a verified return to the restricted identity. Root is used by the harness for provisioning, catalogue inspection and dataset restoration, not by ordinary WordPress requests."
+      },
+      {
+        "kind": "paragraph",
+        "text": "Diesel separates data access by application module and intercepts queries to impose restrictions, including an evaluation on WordPress [4]. This is the closest historical motivation: different parts of an application should not automatically inherit all database authority. The present experiment uses native database grants and an operational runtime versus maintenance split, rather than module aware query interception. It therefore has a simpler deployment model but cannot provide Diesel style module isolation."
+      },
+      {
+        "kind": "paragraph",
+        "text": "ShillDB combines capabilities and contracts to limit tables and operations at component interfaces [5]. Its guarantees go beyond a shared WordPress runtime identity, but depend on a language based application model. I retain the existing WordPress code and evaluate a coarser policy available through MariaDB grants. Consequently, this study measures a deployable operational restriction rather than a replacement for application level policies."
+      },
+      {
+        "kind": "paragraph",
+        "text": "Blockaid checks whether SQL queries comply with data access policies, using solver based verification and cached decisions while preserving application semantics [6]. In contrast, the policy here is based on permitted database operations and objects; it cannot decide whether a particular row belongs to the current web user. Blockaid addresses semantic access control that a four privilege grant cannot express. Its reported performance should not be transferred to this deployment because the enforcement mechanisms and workloads differ."
+      },
+      {
+        "kind": "paragraph",
+        "text": "Multiverse databases propose policy controlled views of data for individual users [7]. That work illustrates why reducing schema authority does not solve confidentiality between WordPress users: SELECT on a table still exposes every row allowed by the shared database account. This experiment deliberately evaluates the simpler boundary between data manipulation and structural maintenance. It does not implement per user database views or claim their protection."
+      },
+      {
+        "kind": "paragraph",
+        "text": "Cao et al. attenuate cloud bearer token privileges using stateful policies [8]. Their mechanism operates at a different layer, but it motivates avoiding permanently broad authority for a narrow task. The comparison is conceptual; this study has neither OAuth tokens nor a state dependent policy engine. The measured database account switch is therefore not an evaluation of their protocol."
+      },
+      {
+        "kind": "paragraph",
+        "text": "Ote extracts policies from Ruby on Rails applications using concolic execution and query traces [9]. It differs from the dynamic observations here: a finite functional workload reveals only the paths it reaches. The trace parser in this package records observed objects and SQL operation families; it cannot recover an authoritative application specification or prove that an unobserved operation will never be required."
+      },
+      {
+        "kind": "paragraph",
+        "text": "These comparisons identify the limitation as well as the purpose of native grants. Advanced systems can enforce finer policies but require additional mechanisms or programming assumptions. Native schema grants offer a small, reviewable change for an existing deployment. This study tests the resulting compatibility and operational boundary, while preserving explicit uncertainty about untested features and finer access control."
+      }
+    ],
+    [
+      {
+        "kind": "heading",
+        "text": "III  Study Design"
+      },
+      {
+        "kind": "paragraph",
+        "text": "The experiment was executed on 27 November 2026 in a separate Docker Compose project named t1b research. WordPress 6.8.3 runs with Apache and MariaDB reports 11.4.13. Both base images are pinned by SHA 256 digest. The original site remains at localhost port 8080, while the synthetic research site is exposed only at 127.0.0.1 port 8081. The database has no published host port. environment.json records the host, Docker versions and workload configuration; image identities and dependency versions accompany the package."
+      },
+      {
+        "kind": "paragraph",
+        "text": "A seed script installs WordPress with a synthetic administrator, invalid example email addresses and 30 published research posts, in addition to the installation defaults. No personal dataset or original WordPress database dump enters the research workload. A private snapshot is generated after seeding. Before each account and repetition, the database is restored from that same snapshot. The original database and WordPress volumes are not modified. Automatic updates and request triggered cron are disabled in the research configuration."
+      },
+      {
+        "kind": "paragraph",
+        "text": "H1 is that a runtime account with SELECT, INSERT, UPDATE and DELETE will pass all 23 declared checks while reducing PGR relative to schema wide authority. H2 uses the earlier provisional practical margin: the mean paired change should stay within plus or minus five percent for each latency metric and throughput. This is an operational margin chosen for this study, not an external standard. H3 is that each DML privilege is necessary for at least one tested path, and that maintenance authority can be used separately without leaving it in the runtime connection."
+      },
+      {
+        "kind": "paragraph",
+        "text": "Playwright performs browser login, checks the dashboard and publicly verifies post text before and after editing. The same browser context supplies authenticated cookies and a WordPress REST nonce for content and administration operations. REST mutations are checked for successful HTTP responses; the public post has additional rendered content assertions. This hybrid workload exercises the application through supported HTTP interfaces, but does not test every editor interaction or establish complete graphical user interface coverage."
+      },
+      {
+        "kind": "paragraph",
+        "text": "The 23 checks cover login, dashboard, publishing, public viewing, editing, pages, categories, tags, taxonomy assignment, media upload, comments, moderation, user creation and editing, trash, restore and deletion of created resources. Five repetitions run under each account, giving 115 defined checks per account. A failure stops the dependent workflow; skipped checks in an ablation are not silently counted as passed. Feature coverage means attempted defined checks divided by 23, not the fraction of all WordPress features."
+      },
+      {
+        "kind": "paragraph",
+        "text": "For functional tracing, MariaDB general logging is directed to its log table, cleared and enabled immediately before the workload. Events are filtered by the application database identity, and logging is disabled before performance measurement. Full SQL remains private because even synthetic authentication can create password hashes and session values. Released traces retain operation classes, objects, mapped privilege units, sequence positions and query hashes. The parser and a private capture can regenerate these records; the shareable structures reproduce the reported set counts."
+      },
+      {
+        "kind": "paragraph",
+        "text": "The granted set G comes from information_schema.SCHEMA_PRIVILEGES and the installed catalogue. A privilege unit is an object and a privilege type. Wildcard table applicable privileges are expanded over the 12 installed tables; remaining schema applicable privileges are represented once on a schema marker. This declared finite model gives equal granularity in both configurations. It does not count possible future objects or measure the severity of a privilege. USAGE and authentication are excluded, and no GRANT OPTION is present."
+      },
+      {
+        "kind": "paragraph",
+        "text": "The exercised set E is inferred from parsed application SQL. SELECT maps its table references; INSERT maps its target, UPDATE and DELETE map their targets and the reads needed by predicates, and inserted SELECT queries map their source reads. Metadata and session control statements are retained in the structural trace but are not invented as extra data privileges. A query log records attempted statements, so these observations are interpreted with the successful functional runs and with explicit denial probes, rather than as a complete DBMS audit of privilege decisions."
+      },
+      {
+        "kind": "paragraph",
+        "text": "PGR equals the size of G minus E divided by the size of G. Results always state the workload and the object model. An unused permission is a candidate for further investigation, not proof that it is unnecessary in installation, plugins or future operation. The parser reports unparsed statements and exercised units outside G; both are checked before accepting the set comparison."
+      }
+    ],
+    [
+      {
+        "kind": "heading",
+        "text": "IV  Functional Results and Privilege Gap"
+      },
+      {
+        "kind": "table",
+        "title": "Table I  Functional coverage by feature family",
+        "headers": [
+          "Feature family",
+          "Checks per run",
+          "Baseline / runtime"
+        ],
+        "rows": [
+          [
+            "Login and dashboard",
+            "2",
+            "10/10 each"
+          ],
+          [
+            "Publish view and edit",
+            "3",
+            "15/15 each"
+          ],
+          [
+            "Pages and page deletion",
+            "2",
+            "10/10 each"
+          ],
+          [
+            "Categories tags assignment cleanup",
+            "5",
+            "25/25 each"
+          ],
+          [
+            "Media upload and deletion",
+            "2",
+            "10/10 each"
+          ],
+          [
+            "Comments moderation deletion",
+            "3",
+            "15/15 each"
+          ],
+          [
+            "Users create edit delete",
+            "3",
+            "15/15 each"
+          ],
+          [
+            "Post trash restore deletion",
+            "3",
+            "15/15 each"
+          ],
+          [
+            "Total",
+            "23",
+            "115/115 each"
+          ]
+        ]
+      },
+      {
+        "kind": "paragraph",
+        "text": "All five runs under both accounts completed every defined check. The baseline and restricted configurations each passed 115 of 115 checks, with no functional failure in the comparison runs. This is evidence for H1 within the defined feature list. The result is stronger than the preliminary three operation manual test because it is repeated and covers additional application objects, but it remains a finite laboratory workload with status based assertions for several mutations."
+      },
+      {
+        "kind": "table",
+        "title": "Table II  Observed privilege sets",
+        "headers": [
+          "Measure",
+          "Baseline",
+          "Runtime"
+        ],
+        "rows": [
+          [
+            "Schema privilege types",
+            "20",
+            "4"
+          ],
+          [
+            "Granted object privilege units",
+            "163",
+            "48"
+          ],
+          [
+            "Exercised object privilege units",
+            "37",
+            "37"
+          ],
+          [
+            "Granted but unexercised units",
+            "126",
+            "11"
+          ],
+          [
+            "PGR",
+            "77.3%",
+            "22.9%"
+          ],
+          [
+            "Defined feature coverage",
+            "23/23",
+            "23/23"
+          ]
+        ]
+      },
+      {
+        "kind": "paragraph",
+        "text": "The candidate reduces the schema privilege types by 80 percent, from 20 to four. Under the finite expansion model, G falls from 163 to 48 units, a reduction of 70.6 percent. Both configurations exercise the same 37 units. The gap falls by 54.4 percentage points. No unparsed statements or exercised units outside the granted set are reported for the comparison traces. These checks support comparability of the observed operation sets, rather than implying that every possible SQL construct is supported by the parser."
+      },
+      {
+        "kind": "figure",
+        "file": "privilege-gap.png",
+        "caption": "Fig. 1. Granted and exercised units in the declared finite object model; union of five functional traces per account."
+      },
+      {
+        "kind": "paragraph",
+        "text": "The remaining runtime gap is substantive: granting four privileges on the whole schema also permits table and operation combinations that this workload does not use. WordPress includes legacy and feature dependent tables, and read, insert, update and delete activity is not distributed uniformly across all tables. Therefore, removing structural privileges closes much of the measured gap but does not produce a zero gap runtime policy."
+      },
+      {
+        "kind": "paragraph",
+        "text": "This answers RQ1 for the evaluated candidate: PGR can be reduced to the value in Table II without losing any defined functional check. It does not establish the lowest attainable PGR. A table specific policy derived from the observed E might reduce it further, but would require independent compatibility tests and a maintenance strategy for new tables. I do not present such a policy as measured or globally minimal."
+      },
+      {
+        "kind": "paragraph",
+        "text": "Security improvement also cannot be reduced to the numerical gap. Removing CREATE, ALTER, DROP and INDEX prevents tested structural operations, but permitted DML still allows substantial content damage. A smaller PGR is an observation about granted versus exercised combinations, not an estimated percentage reduction in breach probability. The analysis therefore reports both the numerical sets and the denial boundary tested separately."
+      }
+    ],
+    [
+      {
+        "kind": "heading",
+        "text": "V  Performance and Maintenance Results"
+      },
+      {
+        "kind": "paragraph",
+        "text": "Each k6 repetition uses four constant virtual users for 30 seconds without think time. Requests rotate across the home page, a seeded public post, search and the public posts REST endpoint. These are read oriented paths; authenticated writes are exercised in the functional workload, not represented in the timed traffic mix. The Host header matches the configured site address while the connection uses the Docker service address, preventing canonical redirects from invalidating the benchmark. Both HTTP success and a nonempty response body are checked."
+      },
+      {
+        "kind": "paragraph",
+        "text": "Order alternates by pair: baseline then runtime in odd numbered repetitions, and runtime then baseline in even numbered repetitions. The database starts from the same snapshot and WordPress is recreated for the chosen identity. Eight identical PHP bootstrap fetches precede timing. Their canonical redirect follow up cannot resolve the host published port from inside the container; they initiate WordPress but do not prove a fully rendered warm cache. All 30 seconds are retained. This limitation applies to both accounts and prevents a strict steady state interpretation."
+      },
+      {
+        "kind": "table",
+        "title": "Table III  Mean run metric and 95 percent confidence interval",
+        "headers": [
+          "Metric",
+          "Baseline",
+          "Runtime"
+        ],
+        "rows": [
+          [
+            "Median latency ms",
+            "19.10 [19.01, 19.18]",
+            "19.07 [18.95, 19.20]"
+          ],
+          [
+            "95th percentile ms",
+            "21.82 [20.93, 22.72]",
+            "21.85 [20.83, 22.87]"
+          ],
+          [
+            "Throughput requests/s",
+            "224.72 [221.26, 228.19]",
+            "224.78 [220.76, 228.79]"
+          ]
+        ]
+      },
+      {
+        "kind": "paragraph",
+        "text": "The ten load tests record 67,455 requests and 0 failed checks. Each reported latency is the mean of five run specific medians or 95th percentiles, rather than a percentile of pooled requests. The 95 percent intervals use a Student t multiplier with four degrees of freedom. Individual HTTP requests are not treated as independent repetitions. Raw k6 outputs, exported summaries and a CSV of all run values are included."
+      },
+      {
+        "kind": "paragraph",
+        "text": "The mean paired runtime change is -0.12 percent for median latency, +0.23 percent for the 95th percentile, and +0.04 percent for throughput. Their respective 95 percent intervals are [-0.85, 0.61], [-6.18, 6.64] and [-2.50, 2.58] percent. Positive latency change is slower; positive throughput change is faster. The median and throughput intervals lie inside the provisional five percent margin, but the tail latency interval crosses it. Therefore H2 is not established jointly, despite small point estimates. This is an exploratory interval comparison, not a preregistered equivalence test."
+      },
+      {
+        "kind": "figure",
+        "file": "performance.png",
+        "caption": "Fig. 2. Run level median and 95th percentile HTTP latency by paired repetition; baseline and runtime measured separately."
+      },
+      {
+        "kind": "paragraph",
+        "text": "RQ2 is answered by the estimates and intervals rather than by assuming that privilege checks must be cheap. Account permissions are the intended treatment, but Docker scheduling, host activity, connection startup and cache state also affect timing. The conclusions apply to this closed loop read workload. They do not establish equivalence for sustained production traffic or for concurrent authenticated editing."
+      },
+      {
+        "kind": "heading",
+        "text": "A  Privilege removal and recovery"
+      },
+      {
+        "kind": "table",
+        "title": "Table IV  Leave one privilege out",
+        "headers": [
+          "Removed",
+          "DBMS denial",
+          "After restoration"
+        ],
+        "rows": [
+          [
+            "SELECT",
+            "Yes",
+            "23/23"
+          ],
+          [
+            "INSERT",
+            "Yes",
+            "23/23"
+          ],
+          [
+            "UPDATE",
+            "Yes",
+            "23/23"
+          ],
+          [
+            "DELETE",
+            "Yes",
+            "23/23"
+          ]
+        ]
+      },
+      {
+        "kind": "paragraph",
+        "text": "For each DML privilege, the harness restores the dataset, removes only that privilege and repeats the dependent workflow. SELECT and INSERT removal first break login; UPDATE removal first breaks the publicly verified post edit; DELETE removal first breaks comment deletion. A separate benign SQL probe records the database denial for the missing operation. The removed privilege is then granted back and all 23 checks are rerun. Later checks skipped after an early failure are not counted as independent failures. This establishes necessity of each DML family for at least one tested path, not necessity of every table level grant."
+      },
+      {
+        "kind": "heading",
+        "text": "B  Upgrade and schema maintenance"
+      },
+      {
+        "kind": "paragraph",
+        "text": "The maintenance account executed the actual WordPress core upgrade from 6.8.3 to 6.9. The resulting database version is 60717, compared with target 60717. Official core checksums verified 2913 copied files. After returning to wp_runtime, 23/23 checks passed. A separate synthetic migration tests CREATE, ALTER, INDEX and DROP: runtime probes are denied and the maintenance script succeeds. That controlled migration demonstrates the structural boundary; it is not represented as proof that this particular core upgrade required all four privileges [13]."
+      }
+    ],
+    [
+      {
+        "kind": "heading",
+        "text": "VI  Discussion and Threats to Validity"
+      },
+      {
+        "kind": "paragraph",
+        "text": "RQ3 has two answers at different scopes. SELECT, INSERT, UPDATE and DELETE remain necessary privilege families for the tested runtime workflow, as shown by removal, denial and successful restoration. Schema maintenance belongs to an explicit operational phase. The successful version transition shows that the account split can be used during a real upgrade, while the synthetic migration isolates structural privilege denial. It does not establish that every WordPress core update, plugin or theme update has identical requirements."
+      },
+      {
+        "kind": "paragraph",
+        "text": "For deployment practice, the tested design removes maintenance authority from everyday application requests without altering the WordPress application code. Database credentials should be treated as separate operational capabilities. A maintenance window changes the connection only when required, verifies the actual database identity, performs the task and returns to the runtime identity. A backup and a post change functional check matter as much as issuing a GRANT statement. Leaving maintenance credentials permanently in application configuration would defeat the intended boundary."
+      },
+      {
+        "kind": "paragraph",
+        "text": "A read only role was considered but is not an adequate replacement for the complete workload: publishing and administration require writes, and authenticated sessions can also write metadata. Column restrictions may narrow some access, but were not evaluated because this study focuses on operation and table authority. PostgreSQL Row Level Security is not applicable to this MariaDB deployment; adding application specific views or a query intermediary would be a separate intervention, requiring new correctness and performance tests."
+      },
+      {
+        "kind": "paragraph",
+        "text": "The control maps to OWASP database least privilege guidance [1] and to CWE 250, execution with unnecessary privileges [11]. The reproducible configuration and verification steps support the secure development and verification objectives of NIST SSDF [10]. The work also addresses the account and privilege review concerns of database hardening benchmarks, but it is not a CIS compliance audit and does not claim compliance with a numbered MySQL or MariaDB benchmark recommendation [12]. These mappings place the result in established practice without treating a laboratory measurement as certification."
+      },
+      {
+        "kind": "paragraph",
+        "text": "Internal validity is limited by a single shared host, Docker virtualisation, short measurements and a small number of repetitions. Alternating account order and restoring a common snapshot reduce drift but do not randomise all host scheduling or background activity. The two conditions run sequentially rather than at the same instant. Confidence intervals summarise observed run variability; their assumptions may be weak if host load creates serial dependence. Timing results are therefore presented as local measurements rather than causal constants."
+      },
+      {
+        "kind": "paragraph",
+        "text": "Cache and initialisation effects are another internal limitation. The bootstrap fetch limitation is disclosed in the method, and the benchmark includes its initial transient rather than claiming a fully warmed steady state. Both account configurations use the same procedure and workload. Logging is disabled during load, so the timings do not estimate general log overhead. Docker startup, browser workloads and database restore time are excluded from the HTTP timing interval. Test clients and services still share host resources."
+      },
+      {
+        "kind": "paragraph",
+        "text": "Construct validity depends on the definition of authority. The PGR model expands wildcard grants over existing tables and uses a schema marker for other capabilities. It does not enumerate future objects, quantify the destructive effect of DROP, or express row and column restrictions. Equal weight units make the two configurations comparable under the declared model, but do not make one unused INSERT equivalent in risk to an unused structural privilege. Attempted SQL is a proxy for exercised authority rather than a complete proof of DBMS permission requirements."
+      },
+      {
+        "kind": "paragraph",
+        "text": "The feature coverage denominator is deliberately finite. All 23 checks passing is not evidence that every WordPress feature works. Several REST operations are checked mainly through response status, while post text has explicit public browser assertions. Complex editors, external email, multisite, custom plugins, unusual collations, backup tools and concurrent administration are outside the workload. A larger independently designed feature suite could discover further requirements or incorrect assumptions about successful status responses."
+      },
+      {
+        "kind": "paragraph",
+        "text": "External validity is limited to one application version, one MariaDB version, one small synthetic dataset and a selected default installation. The core upgrade is one real transition, not an upgrade compatibility matrix. No claim is made about Moodle, Nextcloud, PostgreSQL or managed cloud databases. The experiment also does not demonstrate resistance to every consequence of a compromised WordPress runtime, because allowed reads and writes can still be abused."
+      },
+      {
+        "kind": "paragraph",
+        "text": "Finally, the exercise is not a full search for minimal privileges. A policy learned only from this E could overfit the workload. Independent holdout features, table scoped grants, longer mixed read and write tests and a second application would be suitable extensions. T1 A measurements could improve lifecycle coverage, while T1 C monitoring could detect later operations outside the observed profile; no results from those groups are assumed here."
+      }
+    ],
+    [
+      {
+        "kind": "heading",
+        "text": "VII  Ethics and Conclusion"
+      },
+      {
+        "kind": "paragraph",
+        "text": "All experiments run in local deployments owned by the student. Data is synthetic, example email addresses are invalid and no outside service is a test target. The denial probes perform benign operations against dedicated laboratory objects. No exploit payload, attack tooling or real user dataset is required. Generated credentials, SQL dumps and full authentication bearing traces stay in the private directory and are excluded from the replication archive."
+      },
+      {
+        "kind": "paragraph",
+        "text": "The two account model preserves all defined functional checks while reducing the granted set and measured privilege gap. Four DML privilege families remain necessary for the exercised workflow, and schema authority can be reserved for maintenance. The real core upgrade and the synthetic migration establish distinct pieces of evidence: operational upgrade compatibility and denial of structural commands at runtime. Neither should be mistaken for universal plugin compatibility or complete lifecycle coverage."
+      },
+      {
+        "kind": "paragraph",
+        "text": "The performance evidence consists of five paired runs per account, with run level latency and throughput estimates and explicit uncertainty. These local results support assessing the account split through measurement rather than assuming either zero overhead or unacceptable cost. The remaining unexercised DML combinations show that the tested candidate is a useful reduction rather than a proven minimum. The replication package provides the configuration, workloads, traces and analysis needed to inspect that conclusion and extend the workload."
+      },
+      {
+        "kind": "heading",
+        "text": "Acknowledgements"
+      },
+      {
+        "kind": "paragraph",
+        "text": "ChatGPT assisted with code development, experiment automation, literature discovery and manuscript drafting. All quantitative findings are derived from the recorded local experiments."
+      },
+      {
+        "kind": "heading",
+        "text": "Appendix  Replication"
+      },
+      {
+        "kind": "paragraph",
+        "text": "The README lists prerequisites and commands. Create the project local Python environment, install requirements, install the Playwright Chromium runtime and execute setup, run and ablations in that order. Fetch the official upgrade archive and checksums, then execute upgrade.py after the comparison runs. analyze.py regenerates statistics and privilege summaries; write_paper.py and build_documents.py regenerate the manuscript. Run from the package root and keep the private directory out of version control. Docker volumes remain available for demonstration."
+      },
+      {
+        "kind": "paragraph",
+        "text": "The released per query structural traces reproduce the published G and E counts without distributing authentication hashes. Reexecuting the harness generates full private SQL captures and new structural traces. k6 summaries and request metric streams preserve the timing observations; the analysis uses the summaries and publishes the individual run table. The package manifest records checksums. Repeating a timing experiment is expected to produce different observations rather than identical performance numbers."
+      },
+      {
+        "kind": "heading",
+        "text": "References"
+      },
+      {
+        "kind": "reference",
+        "text": "[1] OWASP Foundation, Database Security Cheat Sheet, OWASP Cheat Sheet Series, accessed Nov. 27, 2026. https://cheatsheetseries.owasp.org/cheatsheets/Database_Security_Cheat_Sheet.html"
+      },
+      {
+        "kind": "reference",
+        "text": "[2] WordPress, Hardening WordPress, Advanced Administration Handbook, accessed Nov. 27, 2026. https://developer.wordpress.org/advanced-administration/security/hardening/"
+      },
+      {
+        "kind": "reference",
+        "text": "[3] MariaDB, GRANT, MariaDB Server Documentation, accessed Nov. 27, 2026. https://mariadb.com/docs/server/reference/sql-statements/account-management-sql-statements/grant"
+      },
+      {
+        "kind": "reference",
+        "text": "[4] A. P. Felt, M. Finifter, J. Weinberger, and D. Wagner, \"Diesel: Applying Privilege Separation to Database Access,\" in Proc. ACM ASIACCS, 2011. https://people.eecs.berkeley.edu/~daw/papers/diesel-asia11.pdf"
+      },
+      {
+        "kind": "reference",
+        "text": "[5] E. Zigmond, S. Chong, C. Dimoulas, and S. Moore, \"Fine-Grained, Language-Based Access Control for Database-Backed Applications,\" The Art, Science, and Engineering of Programming, vol. 4, no. 2, 2020. https://people.seas.harvard.edu/~chong/abstracts/ZigmondCDM2020.html"
+      },
+      {
+        "kind": "reference",
+        "text": "[6] W. Zhang, E. Sheng, M. Chang, A. Panda, M. Sagiv, and S. Shenker, \"Blockaid: Data Access Policy Enforcement for Web Applications,\" in Proc. OSDI, 2022, pp. 701-718. https://www.usenix.org/conference/osdi22/presentation/zhang"
+      },
+      {
+        "kind": "reference",
+        "text": "[7] A. Marzoev et al., \"Towards Multiverse Databases,\" in Proc. ACM HotOS, 2019, pp. 88-95, doi: 10.1145/3317550.3321425. https://pdos.csail.mit.edu/papers/multiversedb:hotos19.pdf"
+      },
+      {
+        "kind": "reference",
+        "text": "[8] L. Cao, L. Meng, D. Stefan, and E. Fernandes, \"Stateful Least Privilege Authorization for the Cloud,\" in Proc. USENIX Security, 2024, pp. 3477-3494. https://www.usenix.org/conference/usenixsecurity24/presentation/cao-leo"
+      },
+      {
+        "kind": "reference",
+        "text": "[9] W. Zhang, D. Bali, J. Kerney, A. Panda, and S. Shenker, \"Extracting Database Access-Control Policies from Web Applications,\" in Proc. OSDI, 2026, pp. 249-270. https://www.usenix.org/conference/osdi26/presentation/zhang-wen"
+      },
+      {
+        "kind": "reference",
+        "text": "[10] M. Souppaya, K. Scarfone, and D. Dodson, Secure Software Development Framework Version 1.1, NIST SP 800-218, Feb. 2022, doi 10.6028/NIST.SP.800-218. https://csrc.nist.gov/pubs/sp/800/218/final"
+      },
+      {
+        "kind": "reference",
+        "text": "[11] MITRE, CWE 250 Execution with Unnecessary Privileges, Common Weakness Enumeration, accessed Nov. 27, 2026. https://cwe.mitre.org/data/definitions/250.html"
+      },
+      {
+        "kind": "reference",
+        "text": "[12] Center for Internet Security, CIS Benchmarks, accessed Nov. 27, 2026. https://www.cisecurity.org/cis-benchmarks"
+      },
+      {
+        "kind": "reference",
+        "text": "[13] WordPress, Version 6.9, WordPress Documentation, Dec. 2025, accessed Nov. 27, 2026. https://wordpress.org/documentation/wordpress-version/version-6-9/"
+      },
+      {
+        "kind": "reference",
+        "text": "[14] Grafana Labs, End of test, Grafana k6 Documentation, accessed Nov. 27, 2026. https://grafana.com/docs/k6/latest/results-output/end-of-test/"
+      }
+    ]
+  ]
+}

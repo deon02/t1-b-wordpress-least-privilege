@@ -1,0 +1,147 @@
+{
+  "features_defined": [
+    "login",
+    "dashboard",
+    "publish_post",
+    "public_view",
+    "edit_post",
+    "create_page",
+    "create_category",
+    "create_tag",
+    "assign_taxonomy",
+    "upload_media",
+    "create_comment",
+    "moderate_comment",
+    "create_user",
+    "edit_user",
+    "trash_post",
+    "restore_post",
+    "delete_post",
+    "delete_page",
+    "delete_media",
+    "delete_comment",
+    "delete_user",
+    "delete_category",
+    "delete_tag"
+  ],
+  "results": [
+    {
+      "feature": "login",
+      "pass": true,
+      "seconds": 3.2003895420000106
+    },
+    {
+      "feature": "dashboard",
+      "pass": true,
+      "seconds": 0.004654791000007208
+    },
+    {
+      "feature": "publish_post",
+      "pass": true,
+      "seconds": 0.35416175000000294
+    },
+    {
+      "feature": "public_view",
+      "pass": true,
+      "seconds": 0.07217837499999291
+    },
+    {
+      "feature": "edit_post",
+      "pass": true,
+      "seconds": 0.0561491659999831
+    },
+    {
+      "feature": "create_page",
+      "pass": true,
+      "seconds": 0.011911666999992576
+    },
+    {
+      "feature": "create_category",
+      "pass": true,
+      "seconds": 0.010732332999992877
+    },
+    {
+      "feature": "create_tag",
+      "pass": true,
+      "seconds": 0.009785749999991822
+    },
+    {
+      "feature": "assign_taxonomy",
+      "pass": true,
+      "seconds": 0.013573334000000159
+    },
+    {
+      "feature": "upload_media",
+      "pass": true,
+      "seconds": 0.027796499999993785
+    },
+    {
+      "feature": "create_comment",
+      "pass": true,
+      "seconds": 0.010110749999995505
+    },
+    {
+      "feature": "moderate_comment",
+      "pass": true,
+      "seconds": 0.009718457999980501
+    },
+    {
+      "feature": "create_user",
+      "pass": true,
+      "seconds": 0.06145574999999326
+    },
+    {
+      "feature": "edit_user",
+      "pass": true,
+      "seconds": 0.013301874999996244
+    },
+    {
+      "feature": "trash_post",
+      "pass": true,
+      "seconds": 0.013993166000005886
+    },
+    {
+      "feature": "restore_post",
+      "pass": true,
+      "seconds": 0.012618166000009978
+    },
+    {
+      "feature": "delete_comment",
+      "pass": true,
+      "seconds": 0.00814054200000669
+    },
+    {
+      "feature": "delete_post",
+      "pass": true,
+      "seconds": 0.013214666000010311
+    },
+    {
+      "feature": "delete_page",
+      "pass": true,
+      "seconds": 0.009170250000011038
+    },
+    {
+      "feature": "delete_media",
+      "pass": true,
+      "seconds": 0.009223542000000862
+    },
+    {
+      "feature": "delete_user",
+      "pass": true,
+      "seconds": 0.010748583999998118
+    },
+    {
+      "feature": "delete_category",
+      "pass": true,
+      "seconds": 0.00989141699997731
+    },
+    {
+      "feature": "delete_tag",
+      "pass": true,
+      "seconds": 0.008310082999997803
+    }
+  ],
+  "passed": 23,
+  "total": 23,
+  "method": "Playwright browser login and public views; cookie-authenticated REST mutations"
+}

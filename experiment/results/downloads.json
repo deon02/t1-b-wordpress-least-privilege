@@ -1,0 +1,14 @@
+[
+  {
+    "name": "wordpress-6.9.zip",
+    "url": "https://wordpress.org/wordpress-6.9.zip",
+    "sha256": "3e95777a3acb3b05d5cdbd31b16fc1e9b71122ebe3c1f18c6f53dee3eab0d111",
+    "bytes": 28678124
+  },
+  {
+    "name": "wordpress-6.9-checksums.json",
+    "url": "https://api.wordpress.org/core/checksums/1.0/?version=6.9&locale=en_US",
+    "sha256": "4aaa57910551b56c50f76a0fd5a96eaab25f9b18544053780d8438267a632010",
+    "bytes": 283701
+  }
+]

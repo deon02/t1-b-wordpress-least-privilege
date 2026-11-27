@@ -1,0 +1,252 @@
+[
+  {
+    "Id": "sha256:1f40432b1cbe7234e977f96c362c9bc550a2d2b583d014dd8669fe40d3e9e755",
+    "RepoTags": [
+      "grafana/k6:0.54.0"
+    ],
+    "RepoDigests": [
+      "grafana/k6@sha256:1f40432b1cbe7234e977f96c362c9bc550a2d2b583d014dd8669fe40d3e9e755"
+    ],
+    "Parent": "",
+    "Comment": "buildkit.dockerfile.v0",
+    "Created": "2024-09-30T09:44:57.735416124Z",
+    "DockerVersion": "",
+    "Author": "",
+    "Config": {
+      "Hostname": "",
+      "Domainname": "",
+      "User": "k6",
+      "AttachStdin": false,
+      "AttachStdout": false,
+      "AttachStderr": false,
+      "Tty": false,
+      "OpenStdin": false,
+      "StdinOnce": false,
+      "Env": [
+        "PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin"
+      ],
+      "Cmd": null,
+      "Image": "",
+      "Volumes": null,
+      "WorkingDir": "/home/k6",
+      "Entrypoint": [
+        "k6"
+      ],
+      "OnBuild": null,
+      "Labels": null
+    },
+    "Architecture": "arm64",
+    "Os": "linux",
+    "Size": 32643391,
+    "GraphDriver": {
+      "Data": null,
+      "Name": "overlayfs"
+    },
+    "RootFS": {
+      "Type": "layers",
+      "Layers": [
+        "sha256:16113d51b7181f20135f51e8ffbaead20a7671cd783017601f198748ce8a8ebf",
+        "sha256:4058d884cb4469f993c9f9eca9b3999232e965d35d5011de493cb1a1e55c2cac",
+        "sha256:e18445317e22c0090637b55fe0c30bb45c154d5fd83d08b499273c5ac82408ba",
+        "sha256:5f70bf18a086007016e948b04aed3b82103a36bea41755b6cddfaf10ace3c6ef"
+      ]
+    },
+    "Metadata": {
+      "LastTagTime": "2026-11-27T18:36:24.433221713Z"
+    },
+    "Descriptor": {
+      "mediaType": "application/vnd.oci.image.index.v1+json",
+      "digest": "sha256:1f40432b1cbe7234e977f96c362c9bc550a2d2b583d014dd8669fe40d3e9e755",
+      "size": 1609
+    }
+  },
+  {
+    "Id": "sha256:30bff39330d1693b0ce13d32fc9b7bb67193064f040b7d60d3494e136fa599d4",
+    "RepoTags": [
+      "wordpress:6.8-apache"
+    ],
+    "RepoDigests": [
+      "wordpress@sha256:30bff39330d1693b0ce13d32fc9b7bb67193064f040b7d60d3494e136fa599d4"
+    ],
+    "Parent": "",
+    "Comment": "buildkit.dockerfile.v0",
+    "Created": "2025-12-02T02:13:35.380443305Z",
+    "DockerVersion": "",
+    "Author": "",
+    "Config": {
+      "Hostname": "",
+      "Domainname": "",
+      "User": "",
+      "AttachStdin": false,
+      "AttachStdout": false,
+      "AttachStderr": false,
+      "ExposedPorts": {
+        "80/tcp": {}
+      },
+      "Tty": false,
+      "OpenStdin": false,
+      "StdinOnce": false,
+      "Env": [
+        "PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin",
+        "PHPIZE_DEPS=autoconf \t\tdpkg-dev \t\tfile \t\tg++ \t\tgcc \t\tlibc-dev \t\tmake \t\tpkg-config \t\tre2c",
+        "PHP_INI_DIR=/usr/local/etc/php",
+        "APACHE_CONFDIR=/etc/apache2",
+        "APACHE_ENVVARS=/etc/apache2/envvars",
+        "PHP_CFLAGS=-fstack-protector-strong -fpic -fpie -O2 -D_LARGEFILE_SOURCE -D_FILE_OFFSET_BITS=64",
+        "PHP_CPPFLAGS=-fstack-protector-strong -fpic -fpie -O2 -D_LARGEFILE_SOURCE -D_FILE_OFFSET_BITS=64",
+        "PHP_LDFLAGS=-Wl,-O1 -pie",
+        "GPG_KEYS=1198C0117593497A5EC5C199286AF1F9897469DC C28D937575603EB4ABB725861C0779DC5C0A9DE4 AFD8691FDAEDF03BDF6E460563F15A9B715376CA",
+        "PHP_VERSION=8.3.28",
+        "PHP_URL=https://www.php.net/distributions/php-8.3.28.tar.xz",
+        "PHP_ASC_URL=https://www.php.net/distributions/php-8.3.28.tar.xz.asc",
+        "PHP_SHA256=25e3860f30198a386242891c0bf9e2955931f7b666b96c3e3103d36a2a322326"
+      ],
+      "Cmd": [
+        "apache2-foreground"
+      ],
+      "Image": "",
+      "Volumes": {
+        "/var/www/html": {}
+      },
+      "WorkingDir": "/var/www/html",
+      "Entrypoint": [
+        "docker-entrypoint.sh"
+      ],
+      "OnBuild": null,
+      "Labels": null,
+      "StopSignal": "SIGWINCH"
+    },
+    "Architecture": "arm64",
+    "Variant": "v8",
+    "Os": "linux",
+    "Size": 254076936,
+    "GraphDriver": {
+      "Data": null,
+      "Name": "overlayfs"
+    },
+    "RootFS": {
+      "Type": "layers",
+      "Layers": [
+        "sha256:f1b30ab9918326dc2f4c25f16c0e6c13e9a48427441ea41c0e4d8f3e6699da24",
+        "sha256:a7bda80a7d1017118f6e003fc6a68a0e4a2a81038671fd66c1b94342aa1433f9",
+        "sha256:8868578f2494757e1420e8ade9d6be6391a8d0608a7d5dbbf0eb51d18fffcfdc",
+        "sha256:70bec7fefa38e44a0f3fa73e8d438b51180547ed9ecc8d61ee811dde35620e3d",
+        "sha256:39b3bdff27c241dadc8d6496a5dc67c5ff7cc7d6b3369c3e71a9e0fe41d49926",
+        "sha256:cac51ef4c6525c80de5889d1ffb34aa5dbd3f85d031bc410e4b83c05917f1594",
+        "sha256:d76ed0175da6af5776f2de896fa708dd4eae9b72f629f085f2dbc7f54f396683",
+        "sha256:db513677bfcf37ccb84e4c9c15e64cf034aa2d5a2d158541934a71a07933255e",
+        "sha256:8ba7801b4100d328928a2d3cb2fcc46f8cf123b25831b80d348a20ff168cd963",
+        "sha256:0373694ccad5d799934b66f1db09db107aa61892d0c4e8db61e0963856a2d6a9",
+        "sha256:10b3acfc670a48d4e3bb1a45c2f4a0e2a4bccb5c92cc86f81feb5d126dc408d5",
+        "sha256:7b684c790323e1950020aa3801eb4ad7ba13be2c088c8f3869e1131b396ae478",
+        "sha256:1d7a85f3da105d634317298bbda97972e702c7f82bdee40284da25e87da90de9",
+        "sha256:13fc2089d2def240418f5aaf8a00080893f903694a01e41f7972318f5f2d0af8",
+        "sha256:5f70bf18a086007016e948b04aed3b82103a36bea41755b6cddfaf10ace3c6ef",
+        "sha256:7377bc5ca332ad1c6a6ff59be74058d4962b70b86313a577476fdbaec385807e",
+        "sha256:41558d75d7f494297da3278e3d678c09079f4c63458b51137ef4b9efe902a35c",
+        "sha256:4b1233a9ad63878423418e622979bc93515e89a78344e5f8e7e685b8ac273a28",
+        "sha256:64b1a448ef6ce5196f9dd719af86d5129fd0599b1aa161ded365add8d5a63400",
+        "sha256:f4440998f888eea4197993e290ac9ed4f92622f992798aa0d06d2ca267fb95b1",
+        "sha256:0bb1d426eb9a63068531d38f3c9a2d75c175da34d0739199bd9246779e5eb975",
+        "sha256:cdef42bb28041ff533b8b74755d4f287b598584da21173c25caa58a7d379d0fe",
+        "sha256:2fb90574c71c0a718f4dd66afae6bfd2f00f75ecf66e99f24f76c85e0daae48c",
+        "sha256:688f79b5cb12a56e5357468568790bcd453a85355df92b4621225043ae93cb2d"
+      ]
+    },
+    "Metadata": {
+      "LastTagTime": "2026-11-14T17:57:47.791282177Z"
+    },
+    "Descriptor": {
+      "mediaType": "application/vnd.oci.image.index.v1+json",
+      "digest": "sha256:30bff39330d1693b0ce13d32fc9b7bb67193064f040b7d60d3494e136fa599d4",
+      "size": 10373
+    }
+  },
+  {
+    "Id": "sha256:5e73baf8179b29f115101bb102763a47a017361f3e9792daccba6646c3ab1532",
+    "RepoTags": [
+      "mariadb:11.4"
+    ],
+    "RepoDigests": [
+      "mariadb@sha256:5e73baf8179b29f115101bb102763a47a017361f3e9792daccba6646c3ab1532"
+    ],
+    "Parent": "",
+    "Comment": "buildkit.dockerfile.v0",
+    "Created": "2026-11-11T23:34:22.58806806Z",
+    "DockerVersion": "",
+    "Author": "",
+    "Config": {
+      "Hostname": "",
+      "Domainname": "",
+      "User": "",
+      "AttachStdin": false,
+      "AttachStdout": false,
+      "AttachStderr": false,
+      "ExposedPorts": {
+        "3306/tcp": {}
+      },
+      "Tty": false,
+      "OpenStdin": false,
+      "StdinOnce": false,
+      "Env": [
+        "PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin",
+        "GOSU_VERSION=1.19",
+        "LANG=C.UTF-8",
+        "MARIADB_VERSION=1:11.4.13+maria~ubu2404"
+      ],
+      "Cmd": [
+        "mariadbd"
+      ],
+      "Image": "",
+      "Volumes": {
+        "/var/lib/mysql": {}
+      },
+      "WorkingDir": "",
+      "Entrypoint": [
+        "docker-entrypoint.sh"
+      ],
+      "OnBuild": null,
+      "Labels": {
+        "org.opencontainers.image.authors": "MariaDB Community",
+        "org.opencontainers.image.base.name": "docker.io/library/ubuntu:noble",
+        "org.opencontainers.image.description": "MariaDB Database for relational SQL",
+        "org.opencontainers.image.documentation": "https://hub.docker.com/_/mariadb/",
+        "org.opencontainers.image.licenses": "GPL-2.0",
+        "org.opencontainers.image.source": "https://github.com/MariaDB/mariadb-docker",
+        "org.opencontainers.image.title": "MariaDB Database",
+        "org.opencontainers.image.url": "https://github.com/MariaDB/mariadb-docker",
+        "org.opencontainers.image.vendor": "MariaDB Community",
+        "org.opencontainers.image.version": "11.4.13"
+      }
+    },
+    "Architecture": "arm64",
+    "Variant": "v8",
+    "Os": "linux",
+    "Size": 101441224,
+    "GraphDriver": {
+      "Data": null,
+      "Name": "overlayfs"
+    },
+    "RootFS": {
+      "Type": "layers",
+      "Layers": [
+        "sha256:d367816f799f33f5cbdd0a4cdb59a8c432f8d63bfcead9b880672c404202007a",
+        "sha256:70ef7407d3f96d7d032a7ec798c619b23eb842d0eaf240f77c40012eb18768a2",
+        "sha256:103e7998e683e8338b447332897b0c21db375e37fcb5ef42403b8a465e4ff95e",
+        "sha256:98f8d1a4e3fa265167b00688271a2782c6f9bd12b0ff67dba86baa335e0af708",
+        "sha256:86ce53a33197b0e5bfdd70b34f2170d470654621c7b219fad391b8ce665787bf",
+        "sha256:7173aabdf2e2abd008be0333b049fac01ebcb8e5a44508d04082ad1747c3479f",
+        "sha256:17b25279673f47bdc75fe84ac6b575f16b84f6f8ac25f0b8a18a55651898a3b3",
+        "sha256:7208a261ff926826f72c0fbeb9075ed9fd38b1f332027390e44917a4f299ba96"
+      ]
+    },
+    "Metadata": {
+      "LastTagTime": "2026-11-14T17:57:38.501168214Z"
+    },
+    "Descriptor": {
+      "mediaType": "application/vnd.oci.image.index.v1+json",
+      "digest": "sha256:5e73baf8179b29f115101bb102763a47a017361f3e9792daccba6646c3ab1532",
+      "size": 5133
+    }
+  }
+]

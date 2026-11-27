@@ -1,0 +1,35 @@
+name: t1b-research
+services:
+  db:
+    image: mariadb@sha256:5e73baf8179b29f115101bb102763a47a017361f3e9792daccba6646c3ab1532
+    environment:
+      MARIADB_DATABASE: wordpress
+      MARIADB_USER: wp_owner
+      MARIADB_PASSWORD: ${OWNER_PASSWORD}
+      MARIADB_ROOT_PASSWORD: ${ROOT_PASSWORD}
+    volumes:
+      - research_db:/var/lib/mysql
+    healthcheck:
+      test: [CMD, healthcheck.sh, --connect, --innodb_initialized]
+      interval: 2s
+      timeout: 5s
+      retries: 40
+  wordpress:
+    image: wordpress@sha256:30bff39330d1693b0ce13d32fc9b7bb67193064f040b7d60d3494e136fa599d4
+    depends_on:
+      db:
+        condition: service_healthy
+    ports:
+      - 127.0.0.1:8081:80
+    environment:
+      WORDPRESS_DB_HOST: db:3306
+      WORDPRESS_DB_NAME: wordpress
+      WORDPRESS_DB_USER: ${APP_DB_USER:-wp_runtime}
+      WORDPRESS_DB_PASSWORD: ${APP_DB_PASSWORD:-${RUNTIME_PASSWORD}}
+      WORDPRESS_CONFIG_EXTRA: "define('DISABLE_WP_CRON', true); define('AUTOMATIC_UPDATER_DISABLED', true);"
+    volumes:
+      - research_wp:/var/www/html
+      - ./workload:/opt/t1b:ro
+volumes:
+  research_db:
+  research_wp:

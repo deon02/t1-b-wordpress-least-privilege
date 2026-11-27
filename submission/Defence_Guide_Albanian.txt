@@ -1,0 +1,83 @@
+DEON HYSKOLLARI — UDHËZUES PËR MBROJTJEN T1-B
+
+ÇFARË THOTË PROJEKTI
+
+Projekti shqyrton nëse WordPress mund të funksionojë me më pak leje në MariaDB. Llogaria e instalimit ka shumë leje brenda skemës. E ndava nga llogaria runtime, e cila ka vetëm SELECT, INSERT, UPDATE dhe DELETE. Llogaria e mirëmbajtjes përdoret për detyra të veçanta dhe më pas lidhja kthehet te runtime.
+
+Eksperimentet e reja u kryen në një laborator të veçantë me të dhëna sintetike; faqja fillestare në portën 8080 nuk u ndryshua. Laboratori i studimit është në localhost:8081.
+
+REZULTATET QË MUND TË MBROSH
+
+1. U përcaktuan 23 kontrolle funksionale, nga hyrja në sistem te postimet, faqet, mediat, kategoritë, komentet, përdoruesit dhe fshirja.
+2. Për secilën llogari u bënë pesë përsëritje: kaluan 115 nga 115 kontrolle.
+3. Në modelin e deklaruar, lejet objekt–veprim të dhëna u ulën nga 163 në 48, ndërsa u ushtruan 37 në të dyja rastet.
+4. PGR u ul nga 77.3% në 22.9%, pra me 54.4 pikë përqindjeje.
+5. U kryen dhjetë teste k6, me katër përdorues virtualë dhe 30 sekonda për test, gjithsej 67,455 kërkesa pa kontrolle të dështuara.
+6. Mesatarja e medianave ishte rreth 19.10 ms për baseline dhe 19.07 ms për runtime.
+7. Ndryshimi mesatar i çiftuar i p95 ishte +0.23%, por intervali 95% ishte nga −6.18% në +6.64%; nuk mund të thuash se kufiri ±5% u vërtetua për të gjitha metrikat.
+8. Heqja e SELECT ose INSERT prishi fillimisht hyrjen; heqja e UPDATE prishi ndryshimin e postimit; heqja e DELETE prishi fshirjen e komentit.
+9. Pas rikthimit të çdo lejeje, kaluan përsëri 23 nga 23 kontrolle.
+10. Përditësimi real WordPress 6.8.3 → 6.9 u krye me llogarinë e mirëmbajtjes; pas kthimit te runtime kaluan 23 nga 23 kontrolle.
+
+PLAN PËR 10 MINUTA
+
+Slajdi 1 — 40 sekonda: problemi dhe qëllimi.
+Slajdi 2 — 55 sekonda: llogaria e aplikacionit ndryshon nga përdoruesi i WordPress.
+Slajdi 3 — 50 sekonda: tri pyetjet kërkimore.
+Slajdi 4 — 70 sekonda: mjedisi i fiksuar, të dhënat sintetike dhe një pamje e laboratorit.
+Slajdi 5 — 55 sekonda: 23 kontrolle × 5 përsëritje për llogari.
+Slajdi 6 — 65 sekonda: shpjegimi i G, E dhe PGR.
+Slajdi 7 — 95 sekonda: performanca, intervalet dhe pse p95 mbetet i pasigurt.
+Slajdi 8 — 65 sekonda: heqja dhe rikthimi i lejeve.
+Slajdi 9 — 65 sekonda: përditësimi real dhe testi i veçantë i skemës.
+Slajdi 10 — 40 sekonda: përfundimi dhe kufizimet.
+
+Në shënimet e PowerPoint ka tekst shpjegues në anglisht për secilin slajd.
+
+PYETJE QË MUND TË TË BËJË PEDAGOGIA
+
+Çfarë është privilegji minimal?
+Llogaria duhet të ketë vetëm autoritetin që kërkojnë detyrat e saj. Projekti provon një konfigurim më të kufizuar, jo minimumin absolut për çdo WordPress.
+
+Pse nuk mjafton që faqja hapet?
+Hapja provon vetëm një rrugë leximi. Publikimi, ndryshimi, hyrja, përdoruesit dhe përditësimet mund të kërkojnë operacione të tjera.
+
+Çfarë është G dhe çfarë është E?
+G është bashkësia e lejeve të dhëna në modelin objekt–veprim. E është bashkësia e veprimeve mbi objektet e vëzhguara në SQL gjatë ngarkesës. PGR = |G \ E| / |G|.
+
+Pse numërohen 163 leje kur MariaDB tregon 20 lloje?
+Një lloj lejeje i dhënë për gjithë skemën zgjerohet mbi tabelat ekzistuese. Njësia është çift objekti dhe lloji lejeje. Lejet e tjera të nivelit të skemës përfaqësohen një herë. Ky është model i fundëm, jo numër i të gjitha mundësive të ardhshme.
+
+Pse PGR nuk është zero?
+Katër lejet DML vlejnë për të gjithë skemën, por ngarkesa nuk përdori çdo kombinim tabelë–veprim. Kufizimi sipas tabelave do të kërkonte teste të tjera të pavarura.
+
+A parandalon SQL injection?
+Jo. Mund të kufizojë disa pasoja strukturore, por lejet e lejuara për lexim, ndryshim dhe fshirje mund të shkaktojnë ende dëm.
+
+A janë 115 teste të pavarura të çdo funksioni?
+Janë 23 kontrolle të përcaktuara, të përsëritura pesë herë. Nuk janë mbulim i plotë i WordPress dhe nuk janë prova për çdo shtojcë.
+
+Pse përdoret intervali i besimit?
+Rezultatet ndryshojnë nga një ekzekutim te tjetri. Intervali përmbledh pasigurinë ndërmjet pesë përsëritjeve. Kërkesat individuale nuk trajtohen si mijëra përsëritje të pavarura.
+
+A vërtetove se performanca është e njëjtë?
+Jo. Vlerat mesatare janë afër. Intervalet e medianës dhe throughput janë brenda kufirit paraprak ±5%, por intervali i p95 e kalon atë. Hipoteza e përbashkët nuk u vërtetua.
+
+Çfarë kufizimi kishte ngrohja e cache?
+Kërkesat paraprake nisnin WordPress, por ndjekja e ridrejtimit drejt portës së publikuar dështonte brenda kontejnerit. Të dyja llogaritë përdorën të njëjtën procedurë. Nuk pretendohet gjendje plotësisht e ngrohur dhe e qëndrueshme.
+
+A kërkoi ky përditësim konkret CREATE, ALTER, INDEX dhe DROP?
+Nuk e pretendoj këtë. Përditësimi real u krye me mirëmbajtjen. Një migrim tjetër sintetik provoi veçmas se runtime nuk i kryen komandat strukturore, ndërsa mirëmbajtja i kryen.
+
+Cilat janë kufizimet kryesore?
+Një aplikacion, një version kryesor i matur, një dataset i vogël sintetik, ngarkesë leximi për kohëmatjen, një host i përbashkët dhe teste të shkurtra. Disa mutacione REST kontrollohen kryesisht nga përgjigjja HTTP.
+
+Çfarë është kontributi yt krahasuar me literaturën?
+Një vlerësim i riprodhueshëm i një ndarjeje praktike runtime–mirëmbajtje, me gjurmë SQL, funksionalitet, matje të çiftuara, heqje lejesh dhe përditësim. Nuk pretendohet shpikja e një mekanizmi të ri kontrolli aksesi.
+
+Çfarë do të bëje më tej?
+Leje sipas tabelave me veçori të pavarura validimi, ngarkesë me shkrime të autentikuara, matje më të gjata dhe një aplikacion i dytë.
+
+PARA DORËZIMIT
+
+Lexo artikullin dhe provo demonstrimin. Bëj kontrollin e ngjashmërisë në sistemin e miratuar të shkollës; nuk ka një përqindje të matur ende. Ngarko repository-n privat dhe jepi pedagoges aksesin e kërkuar. Deklarimi i shkurtër për asistencën AI është kërkesë e faqes 18 të detyrës dhe duhet të mbetet.

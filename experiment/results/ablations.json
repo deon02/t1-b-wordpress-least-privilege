@@ -1,0 +1,66 @@
+[
+  {
+    "removed": "SELECT",
+    "functional_passed": 0,
+    "defined": 23,
+    "failed_checks": [
+      {
+        "feature": "login",
+        "pass": false,
+        "error": "Locator.fill: Timeout 10000ms exceeded.\nCall log:\n  - waiting for locator(\"#user_login\")\n"
+      }
+    ],
+    "probe_exit": 1,
+    "dbms_error": "--------------\nSELECT * FROM wordpress.wp_posts LIMIT 1\n--------------\n\nERROR 1142 (42000) at line 1: SELECT command denied to user 'wp_runtime'@'localhost' for table `wordpress`.`wp_posts`",
+    "after_regrant_passed": 23,
+    "after_regrant_total": 23
+  },
+  {
+    "removed": "INSERT",
+    "functional_passed": 0,
+    "defined": 23,
+    "failed_checks": [
+      {
+        "feature": "login",
+        "pass": false,
+        "error": "Timeout 10000ms exceeded.\n=========================== logs ===========================\nwaiting for navigation to \"**/wp-admin/**\" until 'load'\n============================================================"
+      }
+    ],
+    "probe_exit": 1,
+    "dbms_error": "--------------\nINSERT INTO wordpress.wp_options(option_name,option_value,autoload) VALUES ('t1b_probe','x','no')\n--------------\n\nERROR 1142 (42000) at line 1: INSERT command denied to user 'wp_runtime'@'localhost' for table `wordpress`.`wp_options`",
+    "after_regrant_passed": 23,
+    "after_regrant_total": 23
+  },
+  {
+    "removed": "UPDATE",
+    "functional_passed": 4,
+    "defined": 23,
+    "failed_checks": [
+      {
+        "feature": "edit_post",
+        "pass": false,
+        "error": "POST posts/35: HTTP 500: {\"code\":\"db_update_error\",\"message\":\"Could not update post in the database.\",\"data\":{\"status\":500},\"additional_data\":[\"UPDATE command denied to user 'wp_runtime'@'172.20.0.3' for table `wordpress`.`wp_posts`\"]}"
+      }
+    ],
+    "probe_exit": 1,
+    "dbms_error": "--------------\nUPDATE wordpress.wp_options SET option_value='x' WHERE option_name='t1b_probe'\n--------------\n\nERROR 1142 (42000) at line 1: UPDATE command denied to user 'wp_runtime'@'localhost' for table `wordpress`.`wp_options`",
+    "after_regrant_passed": 23,
+    "after_regrant_total": 23
+  },
+  {
+    "removed": "DELETE",
+    "functional_passed": 16,
+    "defined": 23,
+    "failed_checks": [
+      {
+        "feature": "delete_comment",
+        "pass": false,
+        "error": "DELETE comments/2&force=true: HTTP 500: {\"code\":\"rest_cannot_delete\",\"message\":\"The comment cannot be deleted.\",\"data\":{\"status\":500}}"
+      }
+    ],
+    "probe_exit": 1,
+    "dbms_error": "--------------\nDELETE FROM wordpress.wp_options WHERE option_name='t1b_probe'\n--------------\n\nERROR 1142 (42000) at line 1: DELETE command denied to user 'wp_runtime'@'localhost' for table `wordpress`.`wp_options`",
+    "after_regrant_passed": 23,
+    "after_regrant_total": 23
+  }
+]

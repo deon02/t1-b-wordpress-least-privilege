@@ -1,0 +1,86 @@
+# WordPress database least privilege study
+
+Deon Hyskollari · Software and Database Security · Lecturer Ledia Bozo · 27 November 2026.
+
+## Deliverables
+
+- `submission/T1-B_Final_Paper_Deon_Hyskollari.docx` and `.pdf`: six-page research paper.
+- `submission/T1-B_Defence_Deon_Hyskollari.pptx` and `.pdf`: ten-slide defence, with timed English speaker notes in the editable deck.
+- `submission/Defence_Guide_Albanian.txt`: explanation, rehearsal plan and questions.
+- `submission/T1-B_Progress_Report_14_November_2026.docx` and `.pdf`: original two-page milestone report, retained as historical progress.
+- `experiment/`: pinned environment, versioned SQL, workloads, raw k6 metric streams, structural SQL traces and analysis.
+
+## Recorded results
+
+Both accounts passed 115/115 defined functional checks. The finite object model has 163 granted and 37 exercised units for the baseline, versus 48 granted and 37 exercised units for runtime. PGR is 77.3% versus 22.9%. Ten k6 runs recorded 67,455 requests and zero failed checks. Mean paired p95 change is +0.23%, with a 95% interval of −6.18% to +6.64%; the joint provisional ±5% margin is not established. Each removed DML privilege causes a failure, and every restoration returns 23/23 checks. The real 6.8.3 to 6.9 upgrade passes, followed by 23/23 runtime checks.
+
+These are finite-workload results, not a proof of minimum privileges or production equivalence. One application is evaluated; the two-application bonus scale is not met.
+
+## Reproduce analysis without Docker
+
+Use Python 3.9 or a compatible newer interpreter. The recorded machine used Python 3.9.6 on macOS ARM64; pinned wheels may differ on other platforms.
+
+```sh
+python3 -m venv .venv
+.venv/bin/pip install -r experiment/requirements.txt
+.venv/bin/python experiment/analyze.py
+.venv/bin/python submission/write_paper.py
+.venv/bin/python submission/build_documents.py
+```
+
+The analysis falls back to the released structural SQL traces when full private captures are absent. This regenerates the G/E sets, PGR, run table, confidence intervals and figures. Documents use the same recorded observations. The supplied final paper PDF was exported from Microsoft Word after visual verification; `build_documents.py` also provides an independent printable PDF layout. Native Word export can be used to reproduce the exact Word pagination.
+
+For the editable deck, install the locked Node dependencies and build it:
+
+```sh
+npm ci --prefix submission
+node submission/build_slides.js
+```
+
+PowerPoint can export the resulting deck to PDF. Speaker notes are embedded in each slide.
+
+## Repeat the local experiments
+
+Prerequisites: Docker Desktop or Docker Engine with Compose v2, a supported Python environment and local port 8081 free. The harness creates only the separate `t1b-research` project. Do not run a concurrent instance against the same research volumes.
+
+```sh
+.venv/bin/playwright install chromium
+.venv/bin/python experiment/run.py setup
+.venv/bin/python experiment/run.py run
+.venv/bin/python experiment/run.py ablations
+.venv/bin/python experiment/fetch_assets.py
+.venv/bin/python experiment/upgrade.py
+.venv/bin/python experiment/analyze.py
+```
+
+Setup generates new local-only credentials and a private seed snapshot. It refuses to overwrite an existing snapshot. Five baseline/runtime pairs alternate order; each restores the same dataset, runs the 23-check workload with query logging, restores the dataset again and runs k6 with logging disabled. Each load run has four virtual users and a 30-second closed-loop read workload. The four URLs and success assertions are in `workload/load.js`. The main paper explains the bootstrap redirect limitation and the finite privilege model.
+
+After the upgrade, the research site stays on WordPress 6.9 with the runtime account. To reset its core and database to the saved 6.8.3 baseline before a new comparison:
+
+```sh
+.venv/bin/python experiment/run.py restore
+.venv/bin/python experiment/run.py run
+```
+
+The original user's lab at port 8080 is outside these scripts and is not changed. The research database is synthetic. Neither database has a host-published database port.
+
+## Live demonstration
+
+```sh
+.venv/bin/python experiment/demo.py
+.venv/bin/python experiment/demo.py --live
+```
+
+The first command reports the current WordPress version and DB identity, recorded pass counts and a benign runtime CREATE denial. The second also repeats the browser/REST workflow against the current research site. A fresh reviewer must run setup before the live demo; the archive intentionally contains no usable credentials.
+
+## Evidence and privacy
+
+`results/functional-*.json` records feature-level observations. `performance.csv` lists every run. `load-*.json` is the k6 exported summary; `load-*.jsonl.gz` is the losslessly compressed raw metric stream. `query-structure-*.jsonl` preserves operation class, objects, mapped units, sequence and query hashes. `grants.json` records catalogue-derived privilege types and grantability. `ablations.json`, the restored-run files, `maintenance-boundary.json` and `upgrade.json` document denials, fixes and maintenance. `image-identities.json` records image digests. `downloads.json` identifies the official upgrade archive and checksum response.
+
+Do not share `experiment/private/`, the original `.t1b-private/`, `.env` files or full SQL captures. Full query logs may contain even synthetic password hashes or authentication tokens. The released structures are sufficient to recompute reported privilege counts; rerunning the harness creates new private full SQL logs. Timing results will vary between runs.
+
+## Submission and defence
+
+The repository and archive provide the base assignment materials. The local Git repository has no remote and has not been shared with the lecturer. A hosting destination and lecturer account are needed for that final access step. Submission, a similarity check with the school's system and the live oral defence have not been performed. Do not present a similarity percentage without actually running the approved checker. No results from T1 A or T1 C teammates were available.
+
+The paper contains the brief AI acknowledgement required by assignment page 18. It should remain when submitting under those rules.
