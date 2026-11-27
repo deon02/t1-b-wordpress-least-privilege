@@ -1,0 +1,21 @@
+{
+  "method": "Actual category edit form; persisted-value checks; separate benign denial confirmation",
+  "outcomes": [
+    {
+      "account": "wp_observed@%",
+      "requested_name": "Renamed in the live demo",
+      "stored_name": "Challenge category",
+      "operation_succeeded": false,
+      "expected_outcome_verified": true,
+      "db_error": "ERROR 1142 (42000) at line 1: UPDATE command denied to user 'wp_observed'@'localhost' for table `wordpress`.`wp_terms`"
+    },
+    {
+      "account": "wp_refined@%",
+      "requested_name": "Renamed in the live demo",
+      "stored_name": "Renamed in the live demo",
+      "operation_succeeded": true,
+      "expected_outcome_verified": true,
+      "db_error": ""
+    }
+  ]
+}

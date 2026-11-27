@@ -11,12 +11,14 @@ PANEL=r'''(() => {
   if(!document.body)return;
   let p=document.getElementById('t1b-playwright-panel');
   if(!p){p=document.createElement('aside');p.id='t1b-playwright-panel';p.setAttribute('aria-live','polite');document.body.appendChild(p);}
-  p.style.cssText='position:fixed;right:20px;bottom:20px;z-index:2147483647;width:470px;max-width:85vw;background:#fff;color:#17212b;border:2px solid #185f66;padding:18px;font:16px/1.45 Arial,sans-serif;text-align:left;box-sizing:border-box';
+  const color=state.tone==='failure'?'#a32020':state.tone==='success'?'#176a3b':'#185f66';
+  p.style.cssText=`position:fixed;right:20px;bottom:20px;z-index:2147483647;width:600px;max-width:85vw;background:#fff;color:#17212b;border:4px solid ${color};padding:22px;font:18px/1.45 Arial,sans-serif;text-align:left;box-sizing:border-box`;
   p.replaceChildren();
-  for(const [text,size,bold] of [['Playwright live check',12,true],[state.title,23,true],[state.account,14,false],[state.detail,16,false]]){
+  for(const [text,size,bold] of [['Playwright live demonstration',13,true],[state.title,27,true],[state.account,16,false],[state.detail,19,false]]){
    const e=document.createElement('div');e.textContent=text;e.style.cssText=`font-size:${size}px;font-weight:${bold?'700':'400'};margin-bottom:9px;white-space:pre-wrap;overflow-wrap:anywhere`;p.appendChild(e);
   }
-  if(state.manual){const b=document.createElement('button');b.textContent=state.final?'Finish demo':'Next step';b.style.cssText='background:#185f66;color:white;border:0;padding:10px 20px;font:16px Arial;cursor:pointer';b.onclick=()=>localStorage.setItem('t1b-demo-next',state.token);p.appendChild(b);}
+  if(state.error){const d=document.createElement('details'),label=document.createElement('summary'),e=document.createElement('pre');label.textContent='Database confirmation';e.textContent=state.error;e.style.cssText='font:13px/1.4 monospace;white-space:pre-wrap';d.append(label,e);p.appendChild(d);}
+  if(state.manual){const b=document.createElement('button');b.textContent=state.nextLabel||(state.final?'Finish demo':'Next step');b.style.cssText=`background:${color};color:white;border:0;padding:12px 22px;font:18px Arial;cursor:pointer;margin-top:14px`;b.onclick=()=>localStorage.setItem('t1b-demo-next',state.token);p.appendChild(b);}
  };
  document.addEventListener('DOMContentLoaded',()=>{try{const s=JSON.parse(localStorage.getItem('t1b-demo-state'));if(s)window.t1bRender(s);}catch(e){}});
 })();'''
@@ -28,15 +30,81 @@ def reset_category(term):
     switch('baseline')
     php('require "/var/www/html/wp-load.php";$r=wp_update_term('+str(term)+',"category",["name"=>"Challenge category"]);if(is_wp_error($r))exit(1);','baseline')
 
+def simple_demo(args):
+    """One action, a red failure, then the same action succeeding after account switch."""
+    fixture=json.loads((PRIVATE/'challenge-fixtures.json').read_text());term=int(fixture['term'])
+    evidence=RESULTS/'playwright-simple';evidence.mkdir(exist_ok=True)
+    outcomes=[];page=None;browser=None
+    try:
+        reset_category(term);switch('observed')
+        with sync_playwright() as p:
+            browser=p.chromium.launch(headless=args.headless,slow_mo=0 if args.headless else 250)
+            context=browser.new_context(base_url='http://localhost:8081',viewport={'width':1440,'height':1000})
+            context.add_init_script(PANEL);page=context.new_page();page.set_default_timeout(20000)
+            page.goto('/wp-login.php');page.locator('#user_login').fill('researcher');page.locator('#user_pass').fill(envs['ADMIN_PASSWORD'])
+            page.locator('#wp-submit').click();page.wait_for_url('**/wp-admin/**',wait_until='domcontentloaded',timeout=30000)
+            for label in ['observed','refined']:
+                if label=='refined':switch('refined')
+                before=db_state(term);assert before['account']==('wp_observed@%' if label=='observed' else 'wp_refined@%')
+                page.goto('/wp-admin/term.php?taxonomy=category&tag_ID='+str(term)+'&post_type=post')
+                page.locator('#name').fill('Renamed in the live demo')
+                if not args.headless:page.wait_for_timeout(1200)
+                page.get_by_role('button',name=re.compile(r'^Update(?: Category)?$')).click();page.wait_for_load_state('domcontentloaded')
+                after=db_state(term)
+                succeeded=after['category']=='Renamed in the live demo'
+                assert succeeded==(label=='refined')
+                error=''
+                if label=='observed':
+                    probe=sql("UPDATE wordpress.wp_terms SET name='Renamed in the live demo' WHERE term_id="+str(term)+';','wp_observed',False)
+                    assert probe.returncode and 'ERROR 1142' in probe.stderr.decode()
+                    error=probe.stderr.decode().strip().splitlines()[-1]
+                page.goto('/wp-admin/edit-tags.php?taxonomy=category')
+                row=page.locator('#tag-'+str(term));assert row.locator('.row-title').inner_text()==after['category']
+                row.evaluate('(e,c)=>{e.style.outline="4px solid "+c;e.style.outlineOffset="-4px"}', '#176a3b' if succeeded else '#a32020')
+                token=uuid.uuid4().hex
+                state={'title':'SUCCEEDED — the category was renamed' if succeeded else 'FAILED — the category was NOT renamed',
+                    'account':'Same WordPress administrator: researcher\nDatabase account: '+after['account'],
+                    'detail':('Requested name: Renamed in the live demo\nSaved name: '+after['category']+'\n\n'+
+                        ('The same action now works because this database account has the missing UPDATE permission.' if succeeded else
+                         'The database refused the change because wp_observed lacks UPDATE on wp_terms.\n\nThis is the failure. Click below to try the repaired account.')),
+                    'tone':'success' if succeeded else 'failure','error':error,'manual':args.manual,'token':token,
+                    'nextLabel':'Close demo' if succeeded else 'Try the repaired account','final':succeeded}
+                page.evaluate('(s)=>{localStorage.setItem("t1b-demo-state",JSON.stringify(s));window.t1bRender(s)}',state)
+                item={'account':after['account'],'requested_name':'Renamed in the live demo','stored_name':after['category'],
+                      'operation_succeeded':succeeded,'expected_outcome_verified':True,'db_error':error}
+                outcomes.append(item)
+                (evidence/'results.json').write_text(json.dumps({'method':'Actual category edit form; persisted-value checks; separate benign denial confirmation','outcomes':outcomes},indent=2)+'\n')
+                page.screenshot(path=str(evidence/('02-rename-succeeded.png' if succeeded else '01-rename-failed.png')),full_page=False)
+                print(('SUCCEEDED' if succeeded else 'FAILED as expected')+': category rename under '+after['account'],flush=True)
+                if args.manual:
+                    print('Waiting for your click: '+state['nextLabel'],flush=True)
+                    page.wait_for_function('(t)=>localStorage.getItem("t1b-demo-next")===t',arg=token,timeout=0)
+                elif not args.headless:page.wait_for_timeout(max(args.step_delay,6)*1000)
+            print('Verified: one real failed action and the same action succeeding after repair.',flush=True)
+            if not args.headless and args.hold_seconds>0:
+                deadline=time.monotonic()+args.hold_seconds
+                while time.monotonic()<deadline and not page.is_closed():page.wait_for_timeout(500)
+            browser.close();browser=None
+    except PlaywrightError:
+        if page is not None and page.is_closed():print('Demo window closed.',flush=True)
+        else:raise
+    finally:
+        if browser:
+            try:browser.close()
+            except Exception:pass
+        switch('refined')
+
 def main():
     parser=argparse.ArgumentParser()
     parser.add_argument('--headless',action='store_true')
     parser.add_argument('--manual',action='store_true',help='Pause at each explanation until Next step is clicked')
+    parser.add_argument('--full',action='store_true',help='Include publishing and the structural-command check; default shows only the clear failure-and-repair comparison')
     parser.add_argument('--step-delay',type=float,default=3)
     parser.add_argument('--hold-seconds',type=int,default=120)
     args=parser.parse_args()
     if args.headless and args.manual:parser.error('Use automated mode for the headless check')
     if not (PRIVATE/'challenge-fixtures.json').exists():raise RuntimeError('Run the research setup and extend.py study before this demo')
+    if not args.full:return simple_demo(args)
     fixture=json.loads((PRIVATE/'challenge-fixtures.json').read_text());term=int(fixture['term'])
     evidence=RESULTS/'playwright-live';evidence.mkdir(exist_ok=True)
     report={'started_utc':datetime.datetime.now(datetime.timezone.utc).isoformat(),

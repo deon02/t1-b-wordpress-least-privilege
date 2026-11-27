@@ -83,8 +83,9 @@ For a visible Playwright demonstration with a Next step button:
 .venv/bin/python experiment/playwright_demo.py --manual --hold-seconds 0
 ```
 
-This signs into the real WordPress administration interface, publishes through authenticated REST and verifies the public post, then submits the same category-edit form under the observed and repaired accounts. The stored value remains unchanged under the first and changes under the second. A separate benign SQL probe confirms the relevant UPDATE denial, and CREATE remains denied after repair. The on-screen status panel is clearly labelled Playwright test instrumentation. Four genuine browser screenshots and JSON checks are saved in `experiment/results/playwright-live/`. It changes only the separate synthetic research site, uses existing accounts and leaves the repaired account active. No recording is required.
+The default is a two-state demonstration: Playwright submits the real category edit form under wp_observed, checks the name did not change, and pauses on an explicit red FAILED screen. Clicking “Try the repaired account” repeats the same form under wp_refined and pauses on green SUCCEEDED with the actual changed name. The WordPress administrator is unchanged. A separate benign SQL probe confirms the missing UPDATE permission. Test success and action success are labelled separately. Screenshots and JSON are in `experiment/results/playwright-simple/`.
 
+The longer publishing/category/CREATE flow remains available with `--full`; its four-check evidence is in `experiment/results/playwright-live/`. The labelled status panel is test instrumentation, and all mutations remain in the synthetic research lab.
 On the author's Mac, `Start WordPress Live Demo.command` in the Desktop project folder starts this interactive flow using the existing working project and private lab setup. `Live_Demo_Instructions.txt` explains the stages. A fresh reviewer must complete the research setup and extension study first.
 
 ```sh

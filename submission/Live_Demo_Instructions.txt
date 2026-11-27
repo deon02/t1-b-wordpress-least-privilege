@@ -1,34 +1,39 @@
-WORDPRESS LIVE DEMONSTRATION WITH PLAYWRIGHT
+PLAYWRIGHT LIVE DEMO — ONE FAILURE, THEN THE REPAIR
 
-Double-click “Start WordPress Live Demo.command” in this folder.
-Keep Docker Desktop running; the existing research lab must be available.
-A visible Chromium browser opens the synthetic WordPress site on localhost:8081.
-Click “Next step” in the clearly labelled Playwright panel when ready to continue.
+Double-click “Start WordPress Live Demo.command” in this Desktop folder.
+Keep Docker Desktop running.
 
-The demonstration:
-1. Signs into the actual WordPress administration interface.
-2. Publishes a demonstration post using authenticated WordPress REST and opens its public page.
-3. Fills and submits the actual category-edit form under the 37-unit observed policy.
-4. Checks that the category did not change and confirms the denied UPDATE with a separate benign SQL probe.
-5. Reconnects WordPress to the existing 45-unit repaired account.
-6. Repeats the same category-edit form and checks the stored name really changed.
-7. Confirms CREATE TABLE remains denied to the repaired account.
-8. Shows the live result; click “Finish demo” to close the window.
+The browser automatically tries to rename the synthetic category using wp_observed.
+It then STOPS on a RED screen:
+FAILED — the category was NOT renamed.
+The requested name is “Renamed in the live demo”, but the saved name remains “Challenge category”.
+The missing database permission is UPDATE on wp_terms.
 
-This is a live run, not a video or a simulated WordPress screen.
-The Playwright panel is test instrumentation and is labelled accordingly.
-The original WordPress site on port 8080 is not touched.
-No credentials or new grants are created during the demonstration.
-Existing synthetic category and a reusable “Playwright Live Demo” post are used.
-The repaired runtime account is restored if the browser is closed early.
+Take time to read this screen and point to the unchanged category name in the red-outlined row.
+Click “Database confirmation” if you want to see the actual denial from the separate benign SQL probe.
 
-The launcher uses the working project at:
+When ready, click “Try the repaired account”.
+Playwright repeats the SAME category-edit form using wp_refined.
+A GREEN screen shows that the saved category name has really changed.
+The WordPress administrator is researcher in both cases; only the database connection account changes.
+Click “Close demo” to finish.
+
+IMPORTANT DISTINCTION
+A test can PASS because it correctly detects a failed action.
+This demo labels the ACTION itself as FAILED or SUCCEEDED to avoid that confusion.
+
+The original site on localhost:8080 is not touched.
+Only the synthetic research site on localhost:8081 is used.
+No grants or credentials are changed during the demo; the repaired account is restored on exit.
+This is live WordPress, not a recording; the status panel is labelled Playwright test instrumentation.
+
+The launcher uses the existing working project:
 /Users/diomane/Documents/Codex/2026-11-14/new-chat
 
 Portable command after reproducing the research setup:
 .venv/bin/python experiment/playwright_demo.py --manual --hold-seconds 0
 
-Automated visible run:
-.venv/bin/python experiment/playwright_demo.py --step-delay 3 --hold-seconds 120
+Optional longer demo with publishing and CREATE denial:
+.venv/bin/python experiment/playwright_demo.py --full --manual --hold-seconds 0
 
-Screenshot and JSON evidence are saved in experiment/results/playwright-live/.
+The two clear screenshots are in Images/Playwright Failure and Repair/.
