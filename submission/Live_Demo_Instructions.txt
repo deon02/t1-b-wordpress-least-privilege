@@ -1,0 +1,34 @@
+WORDPRESS LIVE DEMONSTRATION WITH PLAYWRIGHT
+
+Double-click “Start WordPress Live Demo.command” in this folder.
+Keep Docker Desktop running; the existing research lab must be available.
+A visible Chromium browser opens the synthetic WordPress site on localhost:8081.
+Click “Next step” in the clearly labelled Playwright panel when ready to continue.
+
+The demonstration:
+1. Signs into the actual WordPress administration interface.
+2. Publishes a demonstration post using authenticated WordPress REST and opens its public page.
+3. Fills and submits the actual category-edit form under the 37-unit observed policy.
+4. Checks that the category did not change and confirms the denied UPDATE with a separate benign SQL probe.
+5. Reconnects WordPress to the existing 45-unit repaired account.
+6. Repeats the same category-edit form and checks the stored name really changed.
+7. Confirms CREATE TABLE remains denied to the repaired account.
+8. Shows the live result; click “Finish demo” to close the window.
+
+This is a live run, not a video or a simulated WordPress screen.
+The Playwright panel is test instrumentation and is labelled accordingly.
+The original WordPress site on port 8080 is not touched.
+No credentials or new grants are created during the demonstration.
+Existing synthetic category and a reusable “Playwright Live Demo” post are used.
+The repaired runtime account is restored if the browser is closed early.
+
+The launcher uses the working project at:
+/Users/diomane/Documents/Codex/2026-11-14/new-chat
+
+Portable command after reproducing the research setup:
+.venv/bin/python experiment/playwright_demo.py --manual --hold-seconds 0
+
+Automated visible run:
+.venv/bin/python experiment/playwright_demo.py --step-delay 3 --hold-seconds 120
+
+Screenshot and JSON evidence are saved in experiment/results/playwright-live/.

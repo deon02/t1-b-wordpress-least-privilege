@@ -1,0 +1,28 @@
+{
+  "started_utc": "2026-11-27T19:54:19.792669+00:00",
+  "method": "Real WordPress login and category edit form; authenticated REST publishing; read-back database checks; clearly labelled Playwright status panel",
+  "checks": [
+    {
+      "check": "public_post_under_observed_policy",
+      "pass": true,
+      "post_id": 43
+    },
+    {
+      "check": "category_rename_denied_under_observed_policy",
+      "pass": true,
+      "stored_name": "Challenge category",
+      "database_error": "ERROR 1142 (42000) at line 1: UPDATE command denied to user 'wp_observed'@'localhost' for table `wordpress`.`wp_terms`"
+    },
+    {
+      "check": "category_rename_succeeds_under_refined_policy",
+      "pass": true,
+      "stored_name": "Playwright renamed category"
+    },
+    {
+      "check": "refined_account_still_denies_create",
+      "pass": true,
+      "database_error": "ERROR 1142 (42000) at line 1: CREATE command denied to user 'wp_refined'@'localhost' for table `wordpress`.`wp_t1b_demo_0f1fe2f439`"
+    }
+  ],
+  "finished_utc": "2026-11-27T19:54:59.031615+00:00"
+}
