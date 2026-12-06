@@ -1,6 +1,17 @@
-experiment/private/
+# Local environments and generated dependencies
 .venv/
 node_modules/
 __pycache__/
+*.pyc
+.DS_Store
 work/
+
+# Credentials, local configuration and full private captures
+experiment/private/
+.t1b-private/
 .env
+.env.*
+compose.override.yaml
+*.pem
+*.key
+*.dump

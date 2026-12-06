@@ -2,6 +2,15 @@
 
 Deon Hyskollari · Software and Database Security · Lecturer Ledia Bozo · 27 November 2026.
 
+## Final submission — reviewer links
+
+- [Final research paper (PDF)](submission/T1-B_Final_Paper_Deon_Hyskollari.pdf)
+- [Defence slides (PDF)](submission/T1-B_Defence_Deon_Hyskollari.pdf) · [Editable PowerPoint](submission/T1-B_Defence_Deon_Hyskollari.pptx)
+- [Recorded observations and analysis](experiment/results/) · [Versioned database policies](experiment/sql/)
+- Download the complete replication package using GitHub **Code → Download ZIP**, or clone this repository.
+
+The final submission consists of the paper and this Git repository; the progress report is the earlier milestone. The repository retains the local development commit history. Recorded-data analysis does not require Docker; instructions follow below. Repeating the live experiments requires Docker and generates fresh local credentials.
+
 ## Deliverables
 
 - `submission/T1-B_Final_Paper_Deon_Hyskollari.docx` and `.pdf`: research paper in IEEE style.
@@ -104,7 +113,7 @@ Do not share `experiment/private/`, the original `.t1b-private/`, `.env` files o
 
 ## Submission and defence
 
-The repository and archive provide the base assignment materials. The local Git repository has no remote and has not been shared with the lecturer. A hosting destination and lecturer account are needed for that final access step. Submission, a similarity check with the school's system and the live oral defence have not been performed. Do not present a similarity percentage without actually running the approved checker. No results from T1 A or T1 C teammates were available.
+This repository contains the final paper, defence materials and replication package. It is prepared for publication at https://github.com/deon02/t1-b-wordpress-least-privilege with public visibility at the author's request, allowing the lecturer to access it without an invitation. The assignment specifies a private repository shared with the lecturer; public visibility differs from that instruction. Uploading the repository does not establish submission through the school's required channel, a similarity check or completion of the oral defence. No results from T1 A or T1 C teammates were available.
 
 The paper contains the brief AI acknowledgement required by assignment page 18. It should remain when submitting under those rules.
 
