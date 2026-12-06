@@ -12,7 +12,7 @@ The main finding was that passing the first set of tests was not enough. A polic
 - [Final paper — PDF](submission/T1-B_Final_Paper_Deon_Hyskollari.pdf)
 - [Final paper — Word](submission/T1-B_Final_Paper_Deon_Hyskollari.docx)
 - [Defence presentation — 11 slides](submission/T1-B_Defence_Revised_English.pptx)
-- [Progress report](submission/T1-B_Progress_Report_14_November_2026.pdf)
+- [Progress report](submission/supporting/T1-B_Progress_Report_14_November_2026.pdf)
 
 The code, recorded measurements and instructions for repeating the study are included here. You can clone the repository or download it using **Code → Download ZIP**.
 
@@ -41,7 +41,9 @@ I designed the additional checks after inspecting the gaps. They were a delibera
 - `experiment/workload/` — functional checks, fixtures and k6 workload.
 - `experiment/results/` — recorded measurements, structural query traces and analysis outputs.
 - `experiment/analyze.py` and `experiment/analyze_extension.py` — analysis scripts.
-- `submission/` — paper, slides, progress report, Albanian defence guide and document generation scripts.
+- `submission/` — final paper and defence slides.
+- `submission/source/` — scripts, document content, references, figures and dependencies used to build the documents.
+- `submission/supporting/` — progress report, Albanian defence guide and demo instructions.
 - `MANIFEST.sha256.json` — checksums for the released files.
 
 ## Reproduce the recorded analysis
@@ -60,10 +62,10 @@ These scripts use the released structural query traces to recalculate the permis
 To build the documents and presentation:
 
 ```sh
-.venv/bin/python submission/write_paper.py
-.venv/bin/python submission/build_documents.py
-npm ci --prefix submission
-node submission/build_slides.js
+.venv/bin/python submission/source/write_paper.py
+.venv/bin/python submission/source/build_documents.py
+npm ci --prefix submission/source
+node submission/source/build_slides.js
 ```
 
 The supplied paper PDF was exported from Word. The document script also produces a printable PDF, but its pagination may differ. The presentation has speaker notes and can be exported to PDF from PowerPoint.

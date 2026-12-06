@@ -1,8 +1,8 @@
 """Build the research manuscript from the recorded evidence, never from estimates."""
 import json
 from pathlib import Path
-ROOT=Path(__file__).resolve().parent.parent
-R=ROOT/'experiment/results';OUT=ROOT/'submission'
+ROOT=Path(__file__).resolve().parents[2]
+R=ROOT/'experiment/results';OUT=ROOT/'submission/source'
 def load(name):return json.loads((R/name).read_text())
 def paragraph(text):return {'kind':'paragraph','text':text}
 def heading(text):return {'kind':'heading','text':text}

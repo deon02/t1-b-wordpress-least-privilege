@@ -1,7 +1,7 @@
 """Integrate the bounded policy generalisation experiment into the manuscript."""
 import json
 from pathlib import Path
-ROOT=Path(__file__).resolve().parent.parent;R=ROOT/'experiment/results'
+ROOT=Path(__file__).resolve().parents[2];R=ROOT/'experiment/results'
 def para(t):return {'kind':'paragraph','text':t}
 def head(t):return {'kind':'heading','text':t}
 def table(t,h,r):return {'kind':'table','title':t,'headers':h,'rows':r}

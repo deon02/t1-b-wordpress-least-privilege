@@ -103,4 +103,4 @@ block(s,.76,2.24,11.6,'Everyday WordPress actions can run with fewer permissions
 block(s,.76,3.75,11.6,'Test new actions before relying on a policy built from logs','The first 23 checks missed permissions needed for category renaming and other metadata changes.');
 txt(s,'Acknowledgement  ChatGPT assisted with code, automation, literature discovery and drafting.',.76,6.34,11.5,.34,{fontSize:13,color:muted});
 notes(s,'Close with the practical takeaway. If I had stopped when the first 23 passed, I would have kept the 37-permission policy and missed the rename failure. Broader testing exposed what to fix, and the repaired policy passed again after a real upgrade. Thank the class and invite questions.');
-p.writeFile({fileName:require('path').join(__dirname,'T1-B_Defence_Revised_English.pptx')});
+p.writeFile({fileName:require('path').join(__dirname,'..','T1-B_Defence_Revised_English.pptx')});

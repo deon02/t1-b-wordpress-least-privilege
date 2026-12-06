@@ -30,8 +30,8 @@ def plots():
     import matplotlib
     matplotlib.use('Agg')
     import matplotlib.pyplot as plt
-    p=json.loads((ROOT.parent/'experiment/results/privilege-analysis.json').read_text())
-    s=json.loads((ROOT.parent/'experiment/results/performance-analysis.json').read_text())
+    p=json.loads((ROOT.parent.parent/'experiment/results/privilege-analysis.json').read_text())
+    s=json.loads((ROOT.parent.parent/'experiment/results/performance-analysis.json').read_text())
     plt.rcParams.update({'font.family':'serif','font.size':9,'axes.spines.top':False,'axes.spines.right':False})
     fig,ax=plt.subplots(figsize=(3.5,2.05),layout='constrained')
     x=[0,1];g=[p[k]['granted_units'] for k in ['baseline','runtime']];e=[p[k]['exercised_units'] for k in ['baseline','runtime']]
@@ -92,7 +92,7 @@ def place(c,items,width,x,y,bottom):
     return remaining,y
 
 def build_pdf(data):
-    path=ROOT/'T1-B_Final_Paper_Deon_Hyskollari.pdf'
+    path=ROOT.parent/'T1-B_Final_Paper_Deon_Hyskollari.pdf'
     c=canvas.Canvas(str(path),pagesize=A4);c.setTitle(data['title']);c.setAuthor(data['author'])
     W,H=A4;left=46;gap=18;cw=(W-2*left-gap)/2;bottom=45;number=0;layout=[]
     for pi,blocks in enumerate([[b for page in data['pages'] for b in page]]):
@@ -176,7 +176,7 @@ def build_docx(data):
     for p in d.paragraphs:
         for el in p._p.xpath('./w:pPr/w:pBdr'):el.getparent().remove(el)
     d.core_properties.author=data['author'];d.core_properties.title=data['title'];d.core_properties.last_modified_by=data['author']
-    d.save(ROOT/'T1-B_Final_Paper_Deon_Hyskollari.docx')
+    d.save(ROOT.parent/'T1-B_Final_Paper_Deon_Hyskollari.docx')
 
 if __name__=='__main__':
     data=json.loads((ROOT/'paper-content.json').read_text());plots();build_pdf(data);build_docx(data)
