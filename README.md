@@ -44,7 +44,6 @@ I designed the additional checks after inspecting the gaps. They were a delibera
 - `submission/` — final paper and defence slides.
 - `submission/source/` — scripts, document content, references, figures and dependencies used to build the documents.
 - `submission/supporting/` — progress report, Albanian defence guide and demo instructions.
-- `MANIFEST.sha256.json` — checksums for the released files.
 
 ## Reproduce the recorded analysis
 
