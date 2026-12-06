@@ -111,4 +111,4 @@ The red and green panels are Playwright test instrumentation. The demo checks th
 
 All experiments used synthetic data in my local lab. The repository includes structural SQL traces and compressed raw k6 metrics. Credentials, database snapshots and full authentication-bearing SQL logs are kept outside the released package. Rerunning the experiments creates fresh private files in `experiment/private/`; those files should stay local.
 
-ChatGPT assisted with code, automation, literature discovery and drafting, as acknowledged in the paper.
+ChatGPT assisted with code development, experiment automation, online research and writing.
