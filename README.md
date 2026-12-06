@@ -1,63 +1,76 @@
-# WordPress database least privilege study
+# Testing the Limits of Least Privilege in WordPress
 
-Deon Hyskollari · Software and Database Security · Lecturer Ledia Bozo · 27 November 2026.
+**Deon Hyskollari**  
+Software and Database Security · T1-B · Dr. Ledia Bozo
 
-## Final submission — reviewer links
+For this project, I tested how far I could reduce WordPress's database permissions while keeping its normal features working. I used a separate WordPress and MariaDB lab in Docker with synthetic data.
 
-- [Final research paper (PDF)](submission/T1-B_Final_Paper_Deon_Hyskollari.pdf)
-- [Final revised English defence — 11 slides (PowerPoint)](submission/T1-B_Defence_Revised_English.pptx)
-- [Recorded observations and analysis](experiment/results/) · [Versioned database policies](experiment/sql/)
-- Download the complete replication package using GitHub **Code → Download ZIP**, or clone this repository.
+The main finding was that passing the first set of tests was not enough. A policy based on the queries from those tests passed all 23 checks, but failed when I tested more features, including category renaming. After identifying the missing permissions, I repaired the policy and tested it again.
 
-The final submission consists of the paper and this Git repository; the progress report is the earlier milestone. The repository retains the local development commit history. Recorded-data analysis does not require Docker; instructions follow below. Repeating the live experiments requires Docker and generates fresh local credentials.
+## Paper and presentation
 
-## Deliverables
+- [Final paper — PDF](submission/T1-B_Final_Paper_Deon_Hyskollari.pdf)
+- [Final paper — Word](submission/T1-B_Final_Paper_Deon_Hyskollari.docx)
+- [Defence presentation — 11 slides](submission/T1-B_Defence_Revised_English.pptx)
+- [Progress report](submission/T1-B_Progress_Report_14_November_2026.pdf)
 
-- `submission/T1-B_Final_Paper_Deon_Hyskollari.docx` and `.pdf`: research paper in IEEE style.
-- `submission/T1-B_Defence_Revised_English.pptx`: the approved 11-slide English defence, with embedded speaker notes; it replaces the earlier ten-slide deck.
-- `submission/Defence_Guide_Albanian.txt`: explanation, rehearsal plan and questions.
-- `submission/T1-B_Progress_Report_14_November_2026.docx` and `.pdf`: original two-page milestone report, retained as historical progress.
-- `experiment/`: pinned environment, versioned SQL, workloads, raw k6 metric streams, structural SQL traces and analysis.
+The code, recorded measurements and instructions for repeating the study are included here. You can clone the repository or download it using **Code → Download ZIP**.
 
-## Extended research result
+## What I tested
 
-The original traces produced a 37-unit table policy with zero training PGR and 23/23 original checks passing. A separately executed 13-check metadata/taxonomy challenge passed only 5/13 per run. Eight missing table privileges were identified from database denials and restored. The repaired 45-unit policy passed all 36 checks in three repetitions, or 108/108, and passed 36/36 after the actual 6.9 upgrade.
+I separated the account used for installation and maintenance from the account WordPress uses during normal operation. I then compared the original permissions with a smaller set, checked which features still worked, and measured response times and throughput.
 
-This demonstrates that a zero observed gap can coexist with broken ordinary features. The challenge was designed by the same author after inspecting gaps, so it is a purposeful compatibility stress test, not blind or random validation. The repaired policy still permits synthetic content and account data changes. Nine benign SQL probes distinguish these remaining capabilities from denied schema operations. Five later timing runs for the repaired policy are descriptive only; their batch and fixture dataset differ from the original comparison.
+I counted a permission as a pair: a database object and a privilege type. The privilege gap ratio (PGR) is the proportion of granted permissions that the tested workload did not use. That number needs to be read alongside the features covered by the tests.
 
-## Original comparison results
+## Results
 
-Both accounts passed 115/115 defined functional checks. The finite object model has 163 granted and 37 exercised units for the baseline, versus 48 granted and 37 exercised units for runtime. PGR is 77.3% versus 22.9%. Ten k6 runs recorded 67,455 requests and zero failed checks. Mean paired p95 change is +0.23%, with a 95% interval of −6.18% to +6.64%; the joint provisional ±5% margin is not established. Each removed DML privilege causes a failure, and every restoration returns 23/23 checks. The real 6.8.3 to 6.9 upgrade passes, followed by 23/23 runtime checks.
+- The baseline and broad runtime accounts both passed all 23 functional checks in five repetitions: **115/115 for each account**.
+- The baseline had **163 granted permission units**, compared with **48** for the broad runtime account; both exercised **37**, giving PGRs of **77.3%** and **22.9%**.
+- A table-specific policy with **37 units** passed the original checks, but only **5 of 13 additional checks** per repetition.
+- Adding **eight missing permissions** produced a **45-unit policy** that passed the expanded workload three times: **108/108 checks**.
+- The repaired account also passed **36/36 checks** after a real upgrade from WordPress **6.8.3 to 6.9**.
+- Ten original k6 runs recorded **67,455 requests** with no failed checks; the paired p95 latency change averaged **+0.23%**, with a 95% confidence interval from **−6.18% to +6.64%**.
 
-These are finite-workload results, not a proof of minimum privileges or production equivalence. One application is evaluated; the two-application bonus scale is not met.
+The timing results did not establish performance equivalence within the provisional ±5% margin. The five later timing runs for the repaired account used a different fixture dataset and batch, so I report them separately.
 
-## Reproduce analysis without Docker
+I designed the additional checks after inspecting the gaps. They were a deliberate compatibility test, rather than an independent or random validation. This is a study of one application and a defined workload; it does not establish a universal minimum permission set. The restricted accounts also retained the ability to change synthetic content and account data.
 
-Use Python 3.9 or a compatible newer interpreter. The recorded machine used Python 3.9.6 on macOS ARM64; pinned wheels may differ on other platforms.
+## Files
+
+- `experiment/sql/` — database accounts and permission policies.
+- `experiment/workload/` — functional checks, fixtures and k6 workload.
+- `experiment/results/` — recorded measurements, structural query traces and analysis outputs.
+- `experiment/analyze.py` and `experiment/analyze_extension.py` — analysis scripts.
+- `submission/` — paper, slides, progress report, Albanian defence guide and document generation scripts.
+- `MANIFEST.sha256.json` — checksums for the released files.
+
+## Reproduce the recorded analysis
+
+This part does not need Docker. I used Python 3.9.6 on macOS ARM64; dependency compatibility may vary on other platforms.
 
 ```sh
 python3 -m venv .venv
 .venv/bin/pip install -r experiment/requirements.txt
 .venv/bin/python experiment/analyze.py
 .venv/bin/python experiment/analyze_extension.py
-.venv/bin/python submission/write_paper.py
-.venv/bin/python submission/build_documents.py
 ```
 
-The analysis falls back to the released structural SQL traces when full private captures are absent. This regenerates the G/E sets, PGR, run table, confidence intervals and figures. Documents use the same recorded observations. The supplied final paper PDF was exported from Microsoft Word after visual verification; `build_documents.py` also provides an independent printable PDF layout. Native Word export can be used to reproduce the exact Word pagination.
+These scripts use the released structural query traces to recalculate the permission sets, PGR, timing statistics and extension results.
 
-For the editable deck, install the locked Node dependencies and build it:
+To build the documents and presentation:
 
 ```sh
+.venv/bin/python submission/write_paper.py
+.venv/bin/python submission/build_documents.py
 npm ci --prefix submission
 node submission/build_slides.js
 ```
 
-PowerPoint can export the resulting deck to PDF. Speaker notes are embedded in each slide.
+The supplied paper PDF was exported from Word. The document script also produces a printable PDF, but its pagination may differ. The presentation has speaker notes and can be exported to PDF from PowerPoint.
 
-## Repeat the local experiments
+## Repeat the experiments
 
-Prerequisites: Docker Desktop or Docker Engine with Compose v2, a supported Python environment and local port 8081 free. The harness creates only the separate `t1b-research` project. Do not run a concurrent instance against the same research volumes.
+You need Docker with Compose v2 and local port **8081** available. Complete the Python setup above first. The scripts use a separate Docker project named `t1b-research`; run one instance at a time.
 
 ```sh
 .venv/bin/playwright install chromium
@@ -73,50 +86,29 @@ Prerequisites: Docker Desktop or Docker Engine with Compose v2, a supported Pyth
 .venv/bin/python experiment/analyze_extension.py
 ```
 
-Setup generates new local-only credentials and a private seed snapshot. It refuses to overwrite an existing snapshot. Five baseline/runtime pairs alternate order; each restores the same dataset, runs the 23-check workload with query logging, restores the dataset again and runs k6 with logging disabled. Each load run has four virtual users and a 30-second closed-loop read workload. The four URLs and success assertions are in `workload/load.js`. The main paper explains the bootstrap redirect limitation and the finite privilege model.
+Setup generates fresh local credentials and a private seed snapshot. Each original comparison restores the same dataset, runs the functional checks with query logging, restores it again, and runs k6 with logging disabled. There are five alternating baseline/runtime pairs. Each load run uses four virtual users for 30 seconds.
 
-After the extended upgrade, the research site stays on WordPress 6.9 with the repaired `wp_refined` runtime account. To reset its core and database to the saved 6.8.3 baseline before a new comparison:
+After the extended upgrade, WordPress stays on version 6.9 with the repaired `wp_refined` account. To return to the saved 6.8.3 baseline before repeating the comparison:
 
 ```sh
 .venv/bin/python experiment/run.py restore
 .venv/bin/python experiment/run.py run
 ```
 
-The original user's lab at port 8080 is outside these scripts and is not changed. The research database is synthetic. Neither database has a host-published database port.
+## Live demo
 
-## Live demonstration
-
-For a visible Playwright demonstration with a Next step button:
+After setup and the extension study, run:
 
 ```sh
 .venv/bin/python experiment/playwright_demo.py --manual --hold-seconds 0
 ```
 
-The default is a two-state demonstration: Playwright submits the real category edit form under wp_observed, checks the name did not change, and pauses on an explicit red FAILED screen. Clicking “Try the repaired account” repeats the same form under wp_refined and pauses on green SUCCEEDED with the actual changed name. The WordPress administrator is unchanged. A separate benign SQL probe confirms the missing UPDATE permission. Test success and action success are labelled separately. Screenshots and JSON are in `experiment/results/playwright-simple/`.
+The demo attempts a category rename under `wp_observed`, which lacks the required permission, then repeats it under `wp_refined`. The same WordPress administrator performs both actions. The first rename fails and the second succeeds. Creating posts works under both accounts.
 
-The longer publishing/category/CREATE flow remains available with `--full`; its four-check evidence is in `experiment/results/playwright-live/`. The labelled status panel is test instrumentation, and all mutations remain in the synthetic research lab.
-On the author's Mac, `Start WordPress Live Demo.command` in the Desktop project folder starts this interactive flow using the existing working project and private lab setup. `Live_Demo_Instructions.txt` explains the stages. A fresh reviewer must complete the research setup and extension study first.
+The red and green panels are Playwright test instrumentation. The demo checks the saved category name and includes a separate database permission probe. Its screenshots and results are in `experiment/results/playwright-simple/`. The longer demo is available with `--full`.
 
-```sh
-.venv/bin/python experiment/demo.py
-.venv/bin/python experiment/demo.py --live
-.venv/bin/python experiment/demo_extension.py --live
-```
+## Data and acknowledgement
 
-The extension demo resets only its synthetic metadata fixtures, repeats the observed-policy failure and repaired-policy success, and leaves WordPress using the repaired account. The first command reports the current WordPress version and DB identity, recorded pass counts and a benign runtime CREATE denial. The second also repeats the browser/REST workflow against the current research site. A fresh reviewer must run setup before the live demo; the archive intentionally contains no usable credentials.
+All experiments used synthetic data in my local lab. The repository includes structural SQL traces and compressed raw k6 metrics. Credentials, database snapshots and full authentication-bearing SQL logs are kept outside the released package. Rerunning the experiments creates fresh private files in `experiment/private/`; those files should stay local.
 
-## Evidence and privacy
-
-`results/functional-*.json` records feature-level observations. `performance.csv` lists every run. `load-*.json` is the k6 exported summary; `load-*.jsonl.gz` is the losslessly compressed raw metric stream. `query-structure-*.jsonl` preserves operation class, objects, mapped units, sequence and query hashes. `grants.json` records catalogue-derived privilege types and grantability. `ablations.json`, the restored-run files, `maintenance-boundary.json` and `upgrade.json` document denials, fixes and maintenance. `image-identities.json` records image digests. `downloads.json` identifies the official upgrade archive and checksum response.
-
-Do not share `experiment/private/`, the original `.t1b-private/`, `.env` files or full SQL captures. Full query logs may contain even synthetic password hashes or authentication tokens. The released structures are sufficient to recompute reported privilege counts; rerunning the harness creates new private full SQL logs. Timing results will vary between runs.
-
-## Submission and defence
-
-This repository contains the final paper, defence materials and replication package. It is prepared for publication at https://github.com/deon02/t1-b-wordpress-least-privilege with public visibility at the author's request, allowing the lecturer to access it without an invitation. The assignment specifies a private repository shared with the lecturer; public visibility differs from that instruction. Uploading the repository does not establish submission through the school's required channel, a similarity check or completion of the oral defence. No results from T1 A or T1 C teammates were available.
-
-The paper contains the brief AI acknowledgement required by assignment page 18. It should remain when submitting under those rules.
-
-## Extension evidence
-
-`observed-policy.json` freezes the original trace-derived grant. `refined-policy.json` records the eight added units. `challenge-*.json` records stored-value assertions and retained database errors. `extension-trace-*.jsonl` contains released query structures, with full SQL kept private. `extension-analysis.json` is regenerated by `analyze_extension.py`. `capability-matrix.json` includes benign statements and exact permission-denial evidence. `refined-performance.json` and `extension-load-refined-*` contain the separate five-run timing batch. `refined-upgrade.json` records 36/36 checks after the actual upgrade. The policies are versioned as SQL 003 and 004.
+ChatGPT assisted with code, automation, literature discovery and drafting, as acknowledged in the paper.
