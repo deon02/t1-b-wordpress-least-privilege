@@ -5,7 +5,7 @@ Deon Hyskollari · Software and Database Security · Lecturer Ledia Bozo · 27 N
 ## Final submission — reviewer links
 
 - [Final research paper (PDF)](submission/T1-B_Final_Paper_Deon_Hyskollari.pdf)
-- [Defence slides (PDF)](submission/T1-B_Defence_Deon_Hyskollari.pdf) · [Editable PowerPoint](submission/T1-B_Defence_Deon_Hyskollari.pptx)
+- [Final revised English defence — 11 slides (PowerPoint)](submission/T1-B_Defence_Revised_English.pptx)
 - [Recorded observations and analysis](experiment/results/) · [Versioned database policies](experiment/sql/)
 - Download the complete replication package using GitHub **Code → Download ZIP**, or clone this repository.
 
@@ -14,7 +14,7 @@ The final submission consists of the paper and this Git repository; the progress
 ## Deliverables
 
 - `submission/T1-B_Final_Paper_Deon_Hyskollari.docx` and `.pdf`: research paper in IEEE style.
-- `submission/T1-B_Defence_Deon_Hyskollari.pptx` and `.pdf`: ten-slide defence, with timed English speaker notes in the editable deck.
+- `submission/T1-B_Defence_Revised_English.pptx`: the approved 11-slide English defence, with embedded speaker notes; it replaces the earlier ten-slide deck.
 - `submission/Defence_Guide_Albanian.txt`: explanation, rehearsal plan and questions.
 - `submission/T1-B_Progress_Report_14_November_2026.docx` and `.pdf`: original two-page milestone report, retained as historical progress.
 - `experiment/`: pinned environment, versioned SQL, workloads, raw k6 metric streams, structural SQL traces and analysis.
